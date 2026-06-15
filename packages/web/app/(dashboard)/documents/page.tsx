@@ -5,6 +5,10 @@ import { formatDateTime } from '@logyx/shared/utils/format'
 import { DOCUMENT_TYPE_LABELS } from '@logyx/shared/utils/status'
 import type { DocumentType } from '@logyx/shared/types/domain'
 import { getUserOrg } from '@/lib/auth/org'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { FileText, ExternalLink } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Documentos' }
 
@@ -43,55 +47,78 @@ export default async function DocumentsPage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-gray-900">Documentos</h1>
-      <p className="mb-6 text-sm text-gray-500">
-        Guías de remisión, comprobantes y evidencias de tus envíos. Súbelos desde el detalle de cada envío.
-      </p>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-foreground">Documentos</h1>
+        <p className="text-sm text-muted-foreground">
+          Guías de remisión, comprobantes y evidencias de tus envíos. Súbelos desde el detalle de cada envío.
+        </p>
+      </div>
 
       {withUrls.length === 0 ? (
-        <p className="max-w-3xl rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-400">
-          Aún no hay documentos. Entra al detalle de un envío para subir guías, comprobantes o evidencias.
-        </p>
+        <Card>
+          <CardContent className="flex flex-col items-center gap-3 py-12">
+            <FileText className="h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              Aún no hay documentos. Entra al detalle de un envío para subir guías, comprobantes o evidencias.
+            </p>
+          </CardContent>
+        </Card>
       ) : (
-        <ul className="max-w-3xl space-y-3">
-          {withUrls.map((d) => (
-            <li key={d.id} className="rounded-xl border border-gray-200 bg-white p-4">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-gray-900">{DOCUMENT_TYPE_LABELS[d.type]}</p>
-                {d.signedUrl ? (
-                  <a
-                    href={d.signedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-brand-600 hover:text-brand-700"
-                  >
-                    Ver / descargar
-                  </a>
-                ) : (
-                  <span className="text-xs text-gray-400">No disponible</span>
-                )}
-              </div>
-              <p className="mt-1 text-xs text-gray-500">
-                {d.shipments?.shipment_requests
-                  ? `${d.shipments.shipment_requests.origin_address} → ${d.shipments.shipment_requests.destination_address}`
-                  : 'Envío'}
-                {d.shipments?.tracking_code && (
-                  <>
-                    {' · '}
-                    <Link
-                      href={`/shipments/${d.shipments.request_id}`}
-                      className="font-mono text-brand-600 hover:underline"
-                    >
-                      {d.shipments.tracking_code}
-                    </Link>
-                  </>
-                )}
-                {' · '}
-                {formatDateTime(d.created_at)}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tipo</TableHead>
+                <TableHead>Envío</TableHead>
+                <TableHead>Ruta</TableHead>
+                <TableHead>Fecha</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {withUrls.map((d) => (
+                <TableRow key={d.id}>
+                  <TableCell>
+                    <Badge variant="secondary">{DOCUMENT_TYPE_LABELS[d.type]}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    {d.shipments?.tracking_code ? (
+                      <Link
+                        href={`/shipments/${d.shipments.request_id}`}
+                        className="font-mono text-sm text-primary hover:underline"
+                      >
+                        {d.shipments.tracking_code}
+                      </Link>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {d.shipments?.shipment_requests
+                      ? `${d.shipments.shipment_requests.origin_address} → ${d.shipments.shipment_requests.destination_address}`
+                      : '—'}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{formatDateTime(d.created_at)}</TableCell>
+                  <TableCell>
+                    {d.signedUrl ? (
+                      <a
+                        href={d.signedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        Ver
+                      </a>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">No disponible</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </div>
   )

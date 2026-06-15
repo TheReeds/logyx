@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
 
 export function GoogleButton({ label = 'Continuar con Google' }: { label?: string }) {
   const [loading, setLoading] = useState(false)
@@ -27,11 +28,12 @@ export function GoogleButton({ label = 'Continuar con Google' }: { label?: strin
 
   return (
     <div>
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={handleClick}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+        className="w-full"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
@@ -40,8 +42,8 @@ export function GoogleButton({ label = 'Continuar con Google' }: { label?: strin
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A11 11 0 0 0 12 1 11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" />
         </svg>
         {loading ? 'Redirigiendo…' : label}
-      </button>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      </Button>
+      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
     </div>
   )
 }
@@ -49,9 +51,9 @@ export function GoogleButton({ label = 'Continuar con Google' }: { label?: strin
 export function OrDivider() {
   return (
     <div className="flex items-center gap-3">
-      <div className="h-px flex-1 bg-gray-200" />
-      <span className="text-xs text-gray-400">o</span>
-      <div className="h-px flex-1 bg-gray-200" />
+      <div className="h-px flex-1 bg-border" />
+      <span className="text-xs text-muted-foreground">o</span>
+      <div className="h-px flex-1 bg-border" />
     </div>
   )
 }

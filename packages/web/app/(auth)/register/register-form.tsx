@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { GoogleButton, OrDivider } from '@/components/auth/google-button'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 type OrgType = 'pyme' | 'carrier' | 'operator'
 
@@ -55,38 +58,30 @@ export function RegisterForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       {step === 'account' ? (
         <>
-          <div>
-            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
-              Nombre completo
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="fullName">Nombre completo</Label>
+            <Input
               id="fullName"
               type="text"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-              Correo electrónico
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="email">Correo electrónico</Label>
+            <Input
               id="email"
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-              Contraseña
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="password">Contraseña</Label>
+            <Input
               id="password"
               type="password"
               autoComplete="new-password"
@@ -94,22 +89,21 @@ export function RegisterForm() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
         </>
       ) : (
         <>
-          <div>
-            <p className="mb-3 text-sm font-medium text-gray-700">¿Cómo usarás LOGYX?</p>
+          <div className="space-y-2">
+            <Label>¿Cómo usarás LOGYX?</Label>
             <div className="space-y-2">
               {(Object.entries(ORG_TYPE_LABELS) as [OrgType, string][]).map(([value, label]) => (
                 <label
                   key={value}
                   className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors ${
                     orgType === value
-                      ? 'border-brand-500 bg-brand-50 text-brand-700'
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-primary bg-primary/5 text-primary'
+                      : 'border-border hover:border-muted-foreground/30'
                   }`}
                 >
                   <input
@@ -125,24 +119,19 @@ export function RegisterForm() {
               ))}
             </div>
           </div>
-          <div>
-            <label htmlFor="orgName" className="block text-sm font-medium text-gray-700">
-              Nombre de la empresa
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="orgName">Nombre de la empresa</Label>
+            <Input
               id="orgName"
               type="text"
               required
               value={orgName}
               onChange={(e) => setOrgName(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
-          <div>
-            <label htmlFor="ruc" className="block text-sm font-medium text-gray-700">
-              RUC
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="ruc">RUC</Label>
+            <Input
               id="ruc"
               type="text"
               pattern="[0-9]{11}"
@@ -150,21 +139,16 @@ export function RegisterForm() {
               required
               value={ruc}
               onChange={(e) => setRuc(e.target.value.replace(/\D/g, ''))}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
         </>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-      >
+      <Button type="submit" disabled={loading} className="w-full">
         {loading ? 'Creando cuenta…' : step === 'account' ? 'Continuar' : 'Crear cuenta'}
-      </button>
+      </Button>
 
       {step === 'account' && (
         <>
@@ -174,9 +158,9 @@ export function RegisterForm() {
       )}
 
       {step === 'account' && (
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm text-muted-foreground">
           ¿Ya tienes cuenta?{' '}
-          <Link href="/login" className="font-medium text-brand-600 hover:underline">
+          <Link href="/login" className="font-medium text-primary hover:underline">
             Inicia sesión
           </Link>
         </p>

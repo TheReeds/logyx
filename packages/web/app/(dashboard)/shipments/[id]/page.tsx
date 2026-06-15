@@ -4,13 +4,22 @@ import { notFound, redirect } from 'next/navigation'
 import { formatCurrency, formatDateTime, formatWeight } from '@logyx/shared/utils/format'
 import { CARGO_TYPE_LABELS } from '@logyx/shared/utils/cities'
 import { getUserOrg } from '@/lib/auth/org'
-import { StatusBadge } from '@/lib/status'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import { ShipmentTracker } from '@/components/shipments/shipment-tracker'
 import { ReviewForm } from '@/components/shipments/review-form'
 import { DocumentsPanel } from '@/components/shipments/documents-panel'
 import { OffersPanel } from './offers-panel'
+import { ArrowLeft, MapPin, Weight, Clock, DollarSign, Hash } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Detalle de solicitud' }
+
+const statusVariant = (status: string) => {
+  if (status === 'open') return 'info' as const
+  if (status === 'delivered') return 'success' as const
+  if (status === 'cancelled' || status === 'issue') return 'destructive' as const
+  return 'warning' as const
+}
 
 export default async function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -36,7 +45,6 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   const isCarrier = shipment?.carrier_org_id === org.id
   const isParticipant = isOwner || isCarrier
 
-  // Calificación post-entrega: el participante califica a la contraparte.
   let reviewTarget: { id: string; name: string } | null = null
   let alreadyReviewed = false
   if (shipment && shipment.status === 'delivered' && isParticipant) {
@@ -56,38 +64,44 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="p-6">
-      <Link href="/shipments" className="text-sm text-gray-500 hover:text-gray-900">
-        ← Volver a mis solicitudes
+      <Link href="/shipments" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" />
+        Volver a mis solicitudes
       </Link>
 
       <div className="mt-4 max-w-3xl space-y-6">
-        <div className="rounded-xl border border-gray-200 bg-white p-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-lg font-bold text-gray-900">
-                {request.origin_address} → {request.destination_address}
-              </h1>
-              <p className="mt-1 text-sm text-gray-500">
-                {formatWeight(request.weight_kg)} · {CARGO_TYPE_LABELS[request.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? request.cargo_type} ·
-                recojo {formatDateTime(request.required_date)}
-              </p>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-start justify-between">
+              <div>
+                <h1 className="text-lg font-bold text-foreground">
+                  {request.origin_address} → {request.destination_address}
+                </h1>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><Weight className="h-3.5 w-3.5" />{formatWeight(request.weight_kg)}</span>
+                  <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />recojo {formatDateTime(request.required_date)}</span>
+                  <span>{CARGO_TYPE_LABELS[request.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? request.cargo_type}</span>
+                </div>
+              </div>
+              <Badge variant={statusVariant(request.status)}>{request.status}</Badge>
             </div>
-            <StatusBadge status={request.status} />
-          </div>
-          <p className="mt-3 text-sm text-gray-700">{request.cargo_description}</p>
-          <div className="mt-3 flex items-center gap-4 text-sm">
-            {request.total_cost_estimate != null && (
-              <span className="text-gray-500">
-                Costo estimado: <span className="font-semibold text-gray-900">{formatCurrency(request.total_cost_estimate)}</span>
-              </span>
-            )}
-            {shipment && (
-              <span className="text-gray-500">
-                Tracking: <span className="font-mono font-semibold text-brand-600">{shipment.tracking_code}</span>
-              </span>
-            )}
-          </div>
-        </div>
+            <p className="mt-4 text-sm text-muted-foreground">{request.cargo_description}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+              {request.total_cost_estimate != null && (
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  <DollarSign className="h-3.5 w-3.5" />
+                  Costo estimado: <span className="font-semibold text-foreground">{formatCurrency(request.total_cost_estimate)}</span>
+                </span>
+              )}
+              {shipment && (
+                <span className="inline-flex items-center gap-1 text-muted-foreground">
+                  <Hash className="h-3.5 w-3.5" />
+                  Tracking: <span className="font-mono font-semibold text-primary">{shipment.tracking_code}</span>
+                </span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         {shipment && (
           <ShipmentTracker
@@ -104,9 +118,11 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
         {reviewTarget &&
           (alreadyReviewed ? (
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <p className="text-sm text-gray-500">✓ Ya calificaste este envío.</p>
-            </div>
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-sm text-muted-foreground">✓ Ya calificaste este envío.</p>
+              </CardContent>
+            </Card>
           ) : (
             <ReviewForm
               shipmentId={shipment!.id}

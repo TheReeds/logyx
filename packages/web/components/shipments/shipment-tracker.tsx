@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { formatDateTime } from '@logyx/shared/utils/format'
 import {
   SHIPMENT_FLOW_STEPS,
@@ -11,6 +12,11 @@ import {
 } from '@logyx/shared/utils/status'
 import type { ShipmentStatus } from '@logyx/shared/types/domain'
 import { createClient } from '@/lib/supabase/client'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 
 interface ShipmentTrackerProps {
   shipmentId: string
@@ -35,6 +41,8 @@ export function ShipmentTracker({
   const [deliveredAt, setDeliveredAt] = useState<string | null>(initialDeliveredAt)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmAction, setConfirmAction] = useState<ShipmentStatus | null>(null)
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   const refresh = useCallback(async () => {
     const supabase = createClient()
@@ -51,14 +59,16 @@ export function ShipmentTracker({
   }, [shipmentId])
 
   useEffect(() => {
-    // El otro lado (PYME ve avanzar al carrier, o viceversa) se entera en vivo.
     const supabase = createClient()
     const channel = supabase
       .channel(`shipment-${shipmentId}`)
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'shipments', filter: `id=eq.${shipmentId}` },
-        () => refresh(),
+        () => {
+          refresh()
+          toast.info('Estado actualizado', { description: 'El envío ha cambiado de estado.' })
+        },
       )
       .subscribe()
     return () => {
@@ -76,11 +86,15 @@ export function ShipmentTracker({
     })
     if (rpcError) {
       setError(rpcError.message)
+      toast.error('Error', { description: rpcError.message })
       setBusy(false)
       return
     }
     await refresh()
     setBusy(false)
+    setDialogOpen(false)
+    setConfirmAction(null)
+    toast.success('Estado actualizado')
     router.refresh()
   }
 
@@ -89,67 +103,98 @@ export function ShipmentTracker({
   const isIssue = status === 'issue'
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-gray-900">Seguimiento del envío</h2>
-        <span className="font-mono text-sm font-semibold text-brand-600">{trackingCode}</span>
-      </div>
-
-      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-
-      {isIssue ? (
-        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-          ⚠ El transportista reportó una incidencia en este envío.
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-sm">Seguimiento del envío</CardTitle>
+          <span className="font-mono text-sm font-semibold text-primary">{trackingCode}</span>
         </div>
-      ) : (
-        <ol className="space-y-4">
-          {SHIPMENT_FLOW_STEPS.map((step, i) => {
-            const done = currentIndex >= 0 && i <= currentIndex
-            const current = i === currentIndex
-            const ts = step.status === 'picked_up' ? startedAt : step.status === 'delivered' ? deliveredAt : null
-            return (
-              <li key={step.status} className="flex items-start gap-3">
-                <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                    done ? 'bg-brand-600 text-white' : 'bg-gray-200 text-gray-400'
-                  }`}
-                >
-                  {done ? '✓' : i + 1}
-                </span>
-                <div>
-                  <p className={`text-sm ${current ? 'font-semibold text-gray-900' : done ? 'text-gray-700' : 'text-gray-400'}`}>
-                    {SHIPMENT_STATUS_LABELS[step.status]}
-                  </p>
-                  {ts && <p className="text-xs text-gray-500">{formatDateTime(ts)}</p>}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      )}
+      </CardHeader>
+      <CardContent>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
 
-      {isCarrier && next && (
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => advance(next)}
-            disabled={busy}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-          >
-            {busy ? 'Procesando…' : SHIPMENT_FLOW_STEPS.find((s) => s.status === next)?.actionLabel}
-          </button>
-          {!isIssue && (
-            <button
-              type="button"
-              onClick={() => advance('issue')}
-              disabled={busy}
-              className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-            >
-              Reportar incidencia
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+        {isIssue ? (
+          <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">
+            <AlertTriangle className="h-4 w-4" />
+            El transportista reportó una incidencia en este envío.
+          </div>
+        ) : (
+          <ol className="space-y-4">
+            {SHIPMENT_FLOW_STEPS.map((step, i) => {
+              const done = currentIndex >= 0 && i <= currentIndex
+              const current = i === currentIndex
+              const ts = step.status === 'picked_up' ? startedAt : step.status === 'delivered' ? deliveredAt : null
+              return (
+                <li key={step.status} className="flex items-start gap-3">
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                      done ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    {done ? <CheckCircle2 className="h-3 w-3" /> : i + 1}
+                  </span>
+                  <div>
+                    <p className={`text-sm ${current ? 'font-semibold text-foreground' : done ? 'text-foreground' : 'text-muted-foreground'}`}>
+                      {SHIPMENT_STATUS_LABELS[step.status]}
+                    </p>
+                    {ts && <p className="text-xs text-muted-foreground">{formatDateTime(ts)}</p>}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        )}
+
+        {isCarrier && next && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Dialog open={dialogOpen && confirmAction === next} onOpenChange={(o) => { setDialogOpen(o); if (!o) setConfirmAction(null) }}>
+              <DialogTrigger asChild>
+                <Button onClick={() => setConfirmAction(next)}>
+                  {SHIPMENT_FLOW_STEPS.find((s) => s.status === next)?.actionLabel}
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Confirmar acción</DialogTitle>
+                  <DialogDescription>
+                    ¿Estás seguro de avanzar el envío {trackingCode} a &ldquo;
+                    {SHIPMENT_STATUS_LABELS[next]}&rdquo;?
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => { setDialogOpen(false); setConfirmAction(null) }}>Cancelar</Button>
+                  <Button onClick={() => advance(next)} disabled={busy}>
+                    {busy ? 'Procesando…' : 'Confirmar'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={dialogOpen && confirmAction === 'issue'} onOpenChange={(o) => { setDialogOpen(o); if (!o) setConfirmAction(null) }}>
+              <DialogTrigger asChild>
+                <Button variant="destructive" onClick={() => setConfirmAction('issue')}>
+                  Reportar incidencia
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Reportar incidencia</DialogTitle>
+                  <DialogDescription>
+                    ¿Estás seguro de reportar una incidencia para el envío {trackingCode}?
+                    Esta acción notificará a la contraparte.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => { setDialogOpen(false); setConfirmAction(null) }}>Cancelar</Button>
+                  <Button variant="destructive" onClick={() => advance('issue')} disabled={busy}>
+                    {busy ? 'Procesando…' : 'Sí, reportar'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }

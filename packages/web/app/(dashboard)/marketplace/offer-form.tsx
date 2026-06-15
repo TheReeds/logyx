@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { createOfferSchema } from '@logyx/shared/schemas/shipment'
 import { createClient } from '@/lib/supabase/client'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export function OfferForm({
   requestId,
@@ -27,13 +28,9 @@ export function OfferForm({
 
   if (!open) {
     return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-      >
+      <Button type="button" onClick={() => setOpen(true)}>
         Enviar oferta
-      </button>
+      </Button>
     )
   }
 
@@ -74,17 +71,16 @@ export function OfferForm({
       return
     }
 
+    toast.success('Oferta enviada', { description: 'La PYME recibirá notificación de tu oferta.' })
     router.refresh()
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor={`price-${requestId}`} className="block text-sm font-medium text-gray-700">
-            Precio ofrecido (S/)
-          </label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor={`price-${requestId}`}>Precio ofrecido (S/)</Label>
+          <Input
             id={`price-${requestId}`}
             type="number"
             min={1}
@@ -92,14 +88,11 @@ export function OfferForm({
             required
             value={price || ''}
             onChange={(e) => setPrice(Number(e.target.value))}
-            className={inputClass}
           />
         </div>
-        <div>
-          <label htmlFor={`hours-${requestId}`} className="block text-sm font-medium text-gray-700">
-            Tiempo estimado (horas)
-          </label>
-          <input
+        <div className="space-y-2">
+          <Label htmlFor={`hours-${requestId}`}>Tiempo estimado (horas)</Label>
+          <Input
             id={`hours-${requestId}`}
             type="number"
             min={1}
@@ -107,44 +100,32 @@ export function OfferForm({
             required
             value={hours}
             onChange={(e) => setHours(Number(e.target.value))}
-            className={inputClass}
           />
         </div>
       </div>
-      <div>
-        <label htmlFor={`notes-${requestId}`} className="block text-sm font-medium text-gray-700">
-          Notas (opcional)
-        </label>
-        <input
+      <div className="space-y-2">
+        <Label htmlFor={`notes-${requestId}`}>Notas (opcional)</Label>
+        <Input
           id={`notes-${requestId}`}
           type="text"
           maxLength={300}
           placeholder="Ej. unidad refrigerada disponible, recojo inmediato"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          className={inputClass}
         />
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={loading}>
           {loading ? 'Enviando…' : 'Confirmar oferta'}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
           Cancelar
-        </button>
+        </Button>
       </div>
-      <p className="text-xs text-gray-400">La oferta expira automáticamente en 48 horas.</p>
+      <p className="text-xs text-muted-foreground">La oferta expira automáticamente en 48 horas.</p>
     </form>
   )
 }

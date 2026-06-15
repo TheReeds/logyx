@@ -5,6 +5,9 @@ import { CARGO_TYPE_LABELS } from '@logyx/shared/utils/cities'
 import { getUserOrg } from '@/lib/auth/org'
 import { OFFER_STATUS_LABELS } from '@/lib/status'
 import { OfferForm } from './offer-form'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
+import { MapPin, Weight, Clock, Star } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Marketplace' }
 
@@ -26,65 +29,72 @@ export default async function MarketplacePage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-gray-900">Marketplace</h1>
-      <p className="mb-6 text-sm text-gray-500">
-        {isCarrier
-          ? 'Cargas abiertas esperando transportista. Envía tu oferta antes de que expire.'
-          : 'Cargas abiertas publicadas por otras empresas en la red.'}
-      </p>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-foreground">Marketplace</h1>
+        <p className="text-sm text-muted-foreground">
+          {isCarrier
+            ? 'Cargas abiertas esperando transportista. Envía tu oferta antes de que expire.'
+            : 'Cargas abiertas publicadas por otras empresas en la red.'}
+        </p>
+      </div>
 
       {openRequests.length === 0 ? (
-        <p className="max-w-3xl rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-400">
-          No hay solicitudes abiertas por ahora. Vuelve más tarde.
-        </p>
+        <Card>
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+            No hay solicitudes abiertas por ahora. Vuelve más tarde.
+          </CardContent>
+        </Card>
       ) : (
-        <ul className="max-w-3xl space-y-4">
+        <div className="max-w-3xl space-y-4">
           {openRequests.map((r) => {
-            // Por RLS el embed solo trae las ofertas propias del carrier
             const myOffer = r.shipment_offers.find((o) => o.carrier_org_id === org.id)
             return (
-              <li key={r.id} className="rounded-xl border border-gray-200 bg-white p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">
-                      {r.origin_address} → {r.destination_address}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-500">
-                      {formatWeight(r.weight_kg)} · {CARGO_TYPE_LABELS[r.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? r.cargo_type} ·
-                      recojo {formatDateTime(r.required_date)}
-                    </p>
-                    <p className="mt-1 text-xs text-gray-400">
-                      Publicado por {r.organizations.name}
-                      {r.organizations.verified && ' ✓'} · ⭐ {formatRating(r.organizations.rating)}
-                    </p>
-                  </div>
-                  {r.total_cost_estimate != null && (
-                    <div className="text-right">
-                      <p className="text-xs text-gray-400">Estimado</p>
-                      <p className="text-sm font-bold text-gray-900">{formatCurrency(r.total_cost_estimate)}</p>
-                    </div>
-                  )}
-                </div>
-
-                <p className="mt-2 text-sm text-gray-600">{r.cargo_description}</p>
-
-                {isCarrier && (
-                  <div className="mt-4 border-t border-gray-100 pt-4">
-                    {myOffer ? (
-                      <p className="text-sm text-gray-500">
-                        Ya ofertaste{' '}
-                        <span className="font-semibold text-gray-900">{formatCurrency(myOffer.offered_price)}</span>{' '}
-                        — estado: {OFFER_STATUS_LABELS[myOffer.status]}
+              <Card key={r.id}>
+                <CardContent className="pt-6">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-foreground">
+                        <MapPin className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />
+                        {r.origin_address} → {r.destination_address}
                       </p>
-                    ) : (
-                      <OfferForm requestId={r.id} carrierOrgId={org.id} suggestedPrice={r.total_cost_estimate} />
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1"><Weight className="h-3 w-3" />{formatWeight(r.weight_kg)}</span>
+                        <span>{CARGO_TYPE_LABELS[r.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? r.cargo_type}</span>
+                        <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />recojo {formatDateTime(r.required_date)}</span>
+                      </div>
+                      <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <Star className="h-3 w-3 text-amber-400" />
+                        {r.organizations.name}{r.organizations.verified && <Badge variant="success" className="text-[10px]">Verificado</Badge>} · {formatRating(r.organizations.rating)}
+                      </p>
+                    </div>
+                    {r.total_cost_estimate != null && (
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground">Estimado</p>
+                        <p className="text-lg font-bold text-foreground">{formatCurrency(r.total_cost_estimate)}</p>
+                      </div>
                     )}
                   </div>
-                )}
-              </li>
+
+                  <p className="mt-3 text-sm text-muted-foreground">{r.cargo_description}</p>
+
+                  {isCarrier && (
+                    <div className="mt-4 border-t pt-4">
+                      {myOffer ? (
+                        <p className="text-sm text-muted-foreground">
+                          Ya ofertaste{' '}
+                          <span className="font-semibold text-foreground">{formatCurrency(myOffer.offered_price)}</span>{' '}
+                          — estado: {OFFER_STATUS_LABELS[myOffer.status]}
+                        </p>
+                      ) : (
+                        <OfferForm requestId={r.id} carrierOrgId={org.id} suggestedPrice={r.total_cost_estimate} />
+                      )}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             )
           })}
-        </ul>
+        </div>
       )}
     </div>
   )

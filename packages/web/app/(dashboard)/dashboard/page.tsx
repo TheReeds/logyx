@@ -5,19 +5,22 @@ import { formatCurrency, formatRating } from '@logyx/shared/utils/format'
 import { ratingLabel } from '@logyx/shared/domain/reputation'
 import type { ShipmentStatus } from '@logyx/shared/types/domain'
 import { getUserOrg } from '@/lib/auth/org'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { ArrowRight, Package, Star, Truck, TrendingUp, CircleDollarSign } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Inicio' }
 
 const ACTIVE: ShipmentStatus[] = ['matched', 'pending', 'picked_up', 'in_transit']
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string | undefined }) {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-gray-500">{hint}</p>}
-    </div>
-  )
+const STAT_ICONS: Record<string, React.ReactNode> = {
+  'Reputación': <Star className="h-4 w-4 text-amber-500" />,
+  'Solicitudes abiertas': <Package className="h-4 w-4 text-blue-500" />,
+  'Envíos en curso': <Truck className="h-4 w-4 text-amber-500" />,
+  'Entregados': <TrendingUp className="h-4 w-4 text-green-500" />,
+  'Ingresos por entregas': <CircleDollarSign className="h-4 w-4 text-green-500" />,
+  'Costo estimado acumulado': <CircleDollarSign className="h-4 w-4 text-blue-500" />,
 }
 
 export default async function DashboardPage() {
@@ -66,28 +69,51 @@ export default async function DashboardPage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-gray-900">Hola, {org.name}</h1>
-      <p className="mb-6 text-sm text-gray-500">Resumen de tu actividad en LOGYX.</p>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-foreground">Hola, {org.name}</h1>
+        <p className="text-sm text-muted-foreground">Resumen de tu actividad en LOGYX.</p>
+      </div>
 
       <div className="grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Reputación" value={formatRating(rating)} hint={ratingLabel(rating)} />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Reputación</CardTitle>
+            {STAT_ICONS['Reputación']}
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatRating(rating)}</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              <Badge variant={rating >= 4 ? 'success' : rating >= 3 ? 'warning' : 'neutral'} className="text-[10px]">
+                {ratingLabel(rating)}
+              </Badge>
+            </p>
+          </CardContent>
+        </Card>
         {stats.map((s) => (
-          <Stat key={s.label} label={s.label} value={s.value} hint={s.hint} />
+          <Card key={s.label}>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">{s.label}</CardTitle>
+              {STAT_ICONS[s.label]}
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{s.value}</div>
+              {s.hint && <p className="mt-1 text-xs text-muted-foreground">{s.hint}</p>}
+            </CardContent>
+          </Card>
         ))}
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link
-          href="/shipments"
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          {org.type === 'carrier' ? 'Ver mis envíos' : 'Ver mis solicitudes'}
+        <Link href="/shipments">
+          <Button>
+            {org.type === 'carrier' ? 'Ver mis envíos' : 'Ver mis solicitudes'}
+            <ArrowRight className="ml-1 h-4 w-4" />
+          </Button>
         </Link>
-        <Link
-          href="/marketplace"
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
-          Ir al marketplace
+        <Link href="/marketplace">
+          <Button variant="outline">
+            Ir al marketplace
+          </Button>
         </Link>
       </div>
     </div>

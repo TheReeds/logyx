@@ -2,15 +2,18 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { calculateCost } from '@logyx/shared/domain/costs'
 import { PERU_CITIES, CARGO_TYPE_LABELS, findCity } from '@logyx/shared/utils/cities'
 import { createShipmentRequestSchema } from '@logyx/shared/schemas/shipment'
 import type { CargoType } from '@logyx/shared/types/domain'
 import { createClient } from '@/lib/supabase/client'
 import { CostBreakdown } from '@/components/cost-breakdown'
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 
 export function NewRequestForm({ orgId }: { orgId: string }) {
   const router = useRouter()
@@ -93,6 +96,7 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
       return
     }
 
+    toast.success('Solicitud publicada', { description: 'Tu carga ya está en el marketplace.' })
     router.push(`/shipments/${created.id}`)
     router.refresh()
   }
@@ -101,57 +105,45 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
     <form onSubmit={handleSubmit} className="grid max-w-4xl gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="originCity" className="block text-sm font-medium text-gray-700">
-              Ciudad de origen
-            </label>
-            <select id="originCity" value={originCity} onChange={(e) => setOriginCity(e.target.value)} className={inputClass}>
+          <div className="space-y-2">
+            <Label htmlFor="originCity">Ciudad de origen</Label>
+            <Select id="originCity" value={originCity} onChange={(e) => setOriginCity(e.target.value)}>
               {PERU_CITIES.map((c) => (
                 <option key={c.name} value={c.name}>{c.name} ({c.region})</option>
               ))}
-            </select>
+            </Select>
           </div>
-          <div>
-            <label htmlFor="originDetail" className="block text-sm font-medium text-gray-700">
-              Dirección de origen
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="originDetail">Dirección de origen</Label>
+            <Input
               id="originDetail"
               type="text"
               placeholder="Av. Industrial 123"
               value={originDetail}
               onChange={(e) => setOriginDetail(e.target.value)}
-              className={inputClass}
             />
           </div>
-          <div>
-            <label htmlFor="destinationCity" className="block text-sm font-medium text-gray-700">
-              Ciudad de destino
-            </label>
-            <select id="destinationCity" value={destinationCity} onChange={(e) => setDestinationCity(e.target.value)} className={inputClass}>
+          <div className="space-y-2">
+            <Label htmlFor="destinationCity">Ciudad de destino</Label>
+            <Select id="destinationCity" value={destinationCity} onChange={(e) => setDestinationCity(e.target.value)}>
               {PERU_CITIES.map((c) => (
                 <option key={c.name} value={c.name}>{c.name} ({c.region})</option>
               ))}
-            </select>
+            </Select>
           </div>
-          <div>
-            <label htmlFor="destinationDetail" className="block text-sm font-medium text-gray-700">
-              Dirección de destino
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="destinationDetail">Dirección de destino</Label>
+            <Input
               id="destinationDetail"
               type="text"
               placeholder="Jr. Comercio 456"
               value={destinationDetail}
               onChange={(e) => setDestinationDetail(e.target.value)}
-              className={inputClass}
             />
           </div>
-          <div>
-            <label htmlFor="weight" className="block text-sm font-medium text-gray-700">
-              Peso (kg)
-            </label>
-            <input
+          <div className="space-y-2">
+            <Label htmlFor="weight">Peso (kg)</Label>
+            <Input
               id="weight"
               type="number"
               min={1}
@@ -159,64 +151,51 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
               required
               value={weightKg}
               onChange={(e) => setWeightKg(Number(e.target.value))}
-              className={inputClass}
             />
           </div>
-          <div>
-            <label htmlFor="cargoType" className="block text-sm font-medium text-gray-700">
-              Tipo de carga
-            </label>
-            <select id="cargoType" value={cargoType} onChange={(e) => setCargoType(e.target.value as CargoType)} className={inputClass}>
+          <div className="space-y-2">
+            <Label htmlFor="cargoType">Tipo de carga</Label>
+            <Select id="cargoType" value={cargoType} onChange={(e) => setCargoType(e.target.value as CargoType)}>
               {(Object.entries(CARGO_TYPE_LABELS) as [CargoType, string][]).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
-            </select>
+            </Select>
           </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="requiredDate" className="block text-sm font-medium text-gray-700">
-              Fecha y hora requerida de recojo
-            </label>
-            <input
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="requiredDate">Fecha y hora requerida de recojo</Label>
+            <Input
               id="requiredDate"
               type="datetime-local"
               required
               value={requiredDate}
               onChange={(e) => setRequiredDate(e.target.value)}
-              className={inputClass}
             />
           </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-              Descripción de la carga
-            </label>
-            <textarea
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="description">Descripción de la carga</Label>
+            <Textarea
               id="description"
               rows={3}
               required
               placeholder="Ej. 20 cajas de textiles embalados en pallets, requiere carga techada"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className={inputClass}
             />
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg bg-brand-600 px-6 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={loading}>
           {loading ? 'Publicando…' : 'Publicar solicitud'}
-        </button>
+        </Button>
       </div>
 
       <div>
         {breakdown ? (
           <CostBreakdown data={breakdown} />
         ) : (
-          <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-400">
+          <div className="flex h-40 items-center justify-center rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
             La estimación aparecerá al completar origen, destino y peso
           </div>
         )}

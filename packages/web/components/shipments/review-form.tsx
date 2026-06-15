@@ -2,11 +2,15 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { createReviewSchema } from '@logyx/shared/schemas/review'
 import { createClient } from '@/lib/supabase/client'
 import { StarRating } from '@/components/reputation/star-rating'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
 
-/** Calificación post-entrega. Se muestra al participante que aún no calificó. */
 export function ReviewForm({
   shipmentId,
   reviewedOrgId,
@@ -48,61 +52,60 @@ export function ReviewForm({
     })
     if (rpcError) {
       setError(rpcError.message)
+      toast.error('Error', { description: rpcError.message })
       setBusy(false)
       return
     }
     setDone(true)
     setBusy(false)
+    toast.success('Calificación enviada', { description: 'Gracias por tu reseña.' })
     router.refresh()
   }
 
   if (done) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
-        <p className="text-sm text-green-700">✓ ¡Gracias! Tu calificación fue registrada.</p>
-      </div>
+      <Card>
+        <CardContent className="pt-6">
+          <p className="text-sm text-green-600">✓ ¡Gracias! Tu calificación fue registrada.</p>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
-      <h2 className="mb-1 text-sm font-semibold text-gray-900">Calificar a {reviewedOrgName}</h2>
-      <p className="mb-4 text-xs text-gray-500">Tu reseña ayuda a construir confianza en la red.</p>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-sm">Calificar a {reviewedOrgName}</CardTitle>
+        <p className="text-xs text-muted-foreground">Tu reseña ayuda a construir confianza en la red.</p>
+      </CardHeader>
+      <CardContent>
+        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
 
-      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-
-      <div className="space-y-4">
-        <div>
-          <p className="mb-1 text-sm text-gray-700">Calificación general</p>
-          <StarRating value={rating} onChange={setRating} />
+        <div className="space-y-4">
+          <div>
+            <Label className="mb-2 block">Calificación general</Label>
+            <StarRating value={rating} onChange={setRating} />
+          </div>
+          <div>
+            <Label className="mb-2 block">Puntualidad</Label>
+            <StarRating value={punctuality} onChange={setPunctuality} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="review-comment">Comentario (opcional)</Label>
+            <Textarea
+              id="review-comment"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              maxLength={500}
+              rows={3}
+              placeholder="¿Cómo fue la experiencia?"
+            />
+          </div>
+          <Button type="button" onClick={submit} disabled={busy}>
+            {busy ? 'Enviando…' : 'Enviar calificación'}
+          </Button>
         </div>
-        <div>
-          <p className="mb-1 text-sm text-gray-700">Puntualidad</p>
-          <StarRating value={punctuality} onChange={setPunctuality} />
-        </div>
-        <div>
-          <label htmlFor="review-comment" className="mb-1 block text-sm text-gray-700">
-            Comentario (opcional)
-          </label>
-          <textarea
-            id="review-comment"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            maxLength={500}
-            rows={3}
-            className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-brand-500 focus:outline-none"
-            placeholder="¿Cómo fue la experiencia?"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={submit}
-          disabled={busy}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-        >
-          {busy ? 'Enviando…' : 'Enviar calificación'}
-        </button>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   )
 }
