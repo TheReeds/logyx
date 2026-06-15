@@ -5,9 +5,11 @@
 const appJson = require('./app.json')
 
 module.exports = () => ({
+  owner: 'tomashacks2',
   ...appJson.expo,
   plugins: [...appJson.expo.plugins, 'expo-image-picker'],
   extra: {
+    ...appJson.expo.extra,
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
   },
