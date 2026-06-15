@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { DatePicker } from '@/components/ui/date-picker'
 
 export function NewRequestForm({ orgId }: { orgId: string }) {
   const router = useRouter()
@@ -24,7 +25,8 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
   const [weightKg, setWeightKg] = useState(500)
   const [cargoType, setCargoType] = useState<CargoType>('general')
   const [description, setDescription] = useState('')
-  const [requiredDate, setRequiredDate] = useState('')
+  const [requiredDate, setRequiredDate] = useState<Date | undefined>()
+  const [requiredTime, setRequiredTime] = useState('08:00')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -52,6 +54,15 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
       ? `${destinationDetail}, ${destinationCity}`
       : destinationCity
 
+    const combinedDate = requiredDate
+      ? (() => {
+          const d = new Date(requiredDate)
+          const [hStr, mStr] = requiredTime.split(':')
+          d.setHours(Number(hStr) || 0, Number(mStr) || 0, 0, 0)
+          return d.toISOString()
+        })()
+      : ''
+
     const parsed = createShipmentRequestSchema.safeParse({
       originAddress,
       origin: origin.point,
@@ -60,7 +71,7 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
       weightKg,
       cargoType,
       cargoDescription: description,
-      requiredDate: requiredDate ? new Date(requiredDate).toISOString() : '',
+      requiredDate: combinedDate,
     })
 
     if (!parsed.success) {
@@ -162,14 +173,22 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
             </Select>
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="requiredDate">Fecha y hora requerida de recojo</Label>
-            <Input
-              id="requiredDate"
-              type="datetime-local"
-              required
-              value={requiredDate}
-              onChange={(e) => setRequiredDate(e.target.value)}
-            />
+            <Label>Fecha y hora requerida de recojo</Label>
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <DatePicker
+                  value={requiredDate}
+                  onChange={setRequiredDate}
+                  placeholder="Seleccionar fecha"
+                />
+              </div>
+              <Input
+                type="time"
+                value={requiredTime}
+                onChange={(e) => setRequiredTime(e.target.value)}
+                className="w-32"
+              />
+            </div>
           </div>
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="description">Descripción de la carga</Label>
