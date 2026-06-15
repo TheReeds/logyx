@@ -5,7 +5,7 @@ import { ratingLabel } from '@logyx/shared/domain/reputation'
 import { getUserOrg } from '@/lib/auth/org'
 import { StarRating } from '@/components/reputation/star-rating'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 
 export const metadata: Metadata = { title: 'Reputación' }
 

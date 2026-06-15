@@ -4,10 +4,12 @@ import { redirect } from 'next/navigation'
 import { formatCurrency, formatRating } from '@logyx/shared/utils/format'
 import { ratingLabel } from '@logyx/shared/domain/reputation'
 import type { ShipmentStatus } from '@logyx/shared/types/domain'
+import { SHIPMENT_STATUS_LABELS } from '@logyx/shared/utils/status'
 import { getUserOrg } from '@/lib/auth/org'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { StatusChart } from '@/components/dashboard/status-chart'
 import { ArrowRight, Package, Star, Truck, TrendingUp, CircleDollarSign } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Inicio' }
@@ -30,6 +32,7 @@ export default async function DashboardPage() {
   const rating = org.rating ?? 0
 
   const stats: { label: string; value: string; hint?: string }[] = []
+  let chartData: { status: string; label: string; count: number }[] = []
 
   if (org.type === 'carrier') {
     const { data: shipments } = await supabase
@@ -49,6 +52,13 @@ export default async function DashboardPage() {
       { label: 'Entregados', value: String(delivered.length) },
       { label: 'Ingresos por entregas', value: formatCurrency(earnings), hint: 'Suma de ofertas aceptadas y entregadas' },
     )
+    const counts: Record<string, number> = {}
+    for (const s of list) {
+      counts[s.status] = (counts[s.status] ?? 0) + 1
+    }
+    chartData = Object.entries(counts)
+      .filter(([, c]) => c > 0)
+      .map(([status, count]) => ({ status, label: SHIPMENT_STATUS_LABELS[status as ShipmentStatus] ?? status, count }))
   } else {
     const { data: requests } = await supabase
       .from('shipment_requests')
@@ -65,6 +75,13 @@ export default async function DashboardPage() {
       { label: 'Entregados', value: String(delivered.length) },
       { label: 'Costo estimado acumulado', value: formatCurrency(spend), hint: 'Envíos entregados' },
     )
+    const counts: Record<string, number> = {}
+    for (const r of list) {
+      counts[r.status] = (counts[r.status] ?? 0) + 1
+    }
+    chartData = Object.entries(counts)
+      .filter(([, c]) => c > 0)
+      .map(([status, count]) => ({ status, label: SHIPMENT_STATUS_LABELS[status as ShipmentStatus] ?? status, count }))
   }
 
   return (
@@ -102,6 +119,8 @@ export default async function DashboardPage() {
           </Card>
         ))}
       </div>
+
+      <StatusChart data={chartData} />
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/shipments">

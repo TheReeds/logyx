@@ -1,6 +1,5 @@
 'use client'
 
-/** Selector de estrellas 1–5. Si onChange es undefined, es solo lectura. */
 export function StarRating({
   value,
   onChange,
@@ -16,7 +15,7 @@ export function StarRating({
       {[1, 2, 3, 4, 5].map((n) => {
         const filled = n <= value
         const star = (
-          <span className={filled ? 'text-amber-400' : 'text-gray-300'}>★</span>
+          <span className={filled ? 'text-amber-400' : 'text-muted-foreground/30'}>★</span>
         )
         return onChange ? (
           <button

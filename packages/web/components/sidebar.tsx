@@ -49,7 +49,7 @@ export function Sidebar({
   orgTypeLabel,
 }: {
   org: { name: string } | null
-  user: { email: string }
+  user: { email?: string | null }
   orgType: OrganizationType
   orgTypeLabel: string
 }) {

@@ -10,7 +10,7 @@ function Toaster({ ...props }: ToasterProps) {
 
   return (
     <Sonner
-      theme={theme as ToasterProps['theme']}
+      theme={theme as 'system' | 'light' | 'dark'}
       className="toaster group"
       toastOptions={{
         classNames: {
@@ -21,7 +21,7 @@ function Toaster({ ...props }: ToasterProps) {
           cancelButton: 'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
         },
       }}
-      {...props}
+      {...(props as React.ComponentProps<typeof Sonner>)}
     />
   )
 }

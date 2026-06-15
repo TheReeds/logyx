@@ -10,7 +10,7 @@ import { ShipmentTracker } from '@/components/shipments/shipment-tracker'
 import { ReviewForm } from '@/components/shipments/review-form'
 import { DocumentsPanel } from '@/components/shipments/documents-panel'
 import { OffersPanel } from './offers-panel'
-import { ArrowLeft, MapPin, Weight, Clock, DollarSign, Hash } from 'lucide-react'
+import { ArrowLeft, Weight, Clock, DollarSign, Hash } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Detalle de solicitud' }
 

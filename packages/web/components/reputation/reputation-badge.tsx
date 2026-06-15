@@ -1,14 +1,15 @@
 import { formatRating } from '@logyx/shared/utils/format'
 import { ratingLabel } from '@logyx/shared/domain/reputation'
+import { Badge } from '@/components/ui/badge'
+import type { BadgeProps } from '@/components/ui/badge'
 
-const LABEL_STYLES: Record<string, string> = {
-  Excelente: 'bg-green-50 text-green-700',
-  Bueno: 'bg-sky-50 text-sky-700',
-  Regular: 'bg-amber-50 text-amber-700',
-  Bajo: 'bg-red-50 text-red-700',
+const LABEL_VARIANT: Record<string, BadgeProps['variant']> = {
+  Excelente: 'success',
+  Bueno: 'info',
+  Regular: 'warning',
+  Bajo: 'destructive',
 }
 
-/** Insignia compacta de reputación: estrella + valor + etiqueta cualitativa. */
 export function ReputationBadge({
   rating,
   reviewCount,
@@ -21,12 +22,14 @@ export function ReputationBadge({
   const label = ratingLabel(rating)
   return (
     <span className="inline-flex items-center gap-1.5 text-xs">
-      <span className="font-medium text-gray-900">⭐ {formatRating(rating)}</span>
+      <span className="font-medium text-foreground">★ {formatRating(rating)}</span>
       {showLabel && (
-        <span className={`rounded-full px-2 py-0.5 font-medium ${LABEL_STYLES[label]}`}>{label}</span>
+        <Badge variant={LABEL_VARIANT[label] ?? 'secondary'} className="font-medium">
+          {label}
+        </Badge>
       )}
       {reviewCount != null && (
-        <span className="text-gray-400">
+        <span className="text-muted-foreground">
           ({reviewCount} reseña{reviewCount === 1 ? '' : 's'})
         </span>
       )}

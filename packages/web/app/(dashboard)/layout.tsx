@@ -1,9 +1,5 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { getUserOrg } from '@/lib/auth/org'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Sidebar } from '@/components/sidebar'
 import type { OrganizationType } from '@logyx/shared/types/domain'
 

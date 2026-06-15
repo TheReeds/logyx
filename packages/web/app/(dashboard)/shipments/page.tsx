@@ -5,18 +5,11 @@ import { formatCurrency, formatDate, formatWeight } from '@logyx/shared/utils/fo
 import { getUserOrg } from '@/lib/auth/org'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { SHIPMENT_STATUS_STYLES, SHIPMENT_STATUS_LABELS } from '@/lib/status'
+import { StatusBadge } from '@/lib/status'
 
 export const metadata: Metadata = { title: 'Envíos' }
-
-function StatusBadge({ status }: { status: string }) {
-  const style = SHIPMENT_STATUS_STYLES[status as keyof typeof SHIPMENT_STATUS_STYLES] ?? 'bg-gray-100 text-gray-500'
-  const label = SHIPMENT_STATUS_LABELS[status as keyof typeof SHIPMENT_STATUS_LABELS] ?? status
-  const variant = status === 'open' ? 'info' : status === 'delivered' ? 'success' : status === 'cancelled' || status === 'issue' ? 'destructive' : 'warning'
-  return <Badge variant={variant}>{label}</Badge>
-}
 
 export default async function ShipmentsPage() {
   const { supabase, user, org } = await getUserOrg()

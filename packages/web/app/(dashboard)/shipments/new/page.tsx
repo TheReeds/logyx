@@ -12,8 +12,8 @@ export default async function NewShipmentPage() {
 
   return (
     <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-gray-900">Nueva solicitud de carga</h1>
-      <p className="mb-6 text-sm text-gray-500">
+      <h1 className="mb-1 text-2xl font-bold text-foreground">Nueva solicitud de carga</h1>
+      <p className="mb-6 text-sm text-muted-foreground">
         Publica tu carga en el marketplace y recibe ofertas de transportistas verificados.
       </p>
       <NewRequestForm orgId={org.id} />
