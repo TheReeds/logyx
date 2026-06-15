@@ -1,0 +1,16 @@
+node_modules
+.turbo
+.next
+.expo
+dist
+*.tsbuildinfo
+
+.git
+.github
+
+**/.env
+**/.env.local
+**/.env.*.local
+
+android
+ios

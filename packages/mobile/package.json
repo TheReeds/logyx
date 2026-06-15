@@ -1,0 +1,44 @@
+{
+  "name": "@logyx/mobile",
+  "version": "0.0.1",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app lib"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "^56.0.15",
+    "@logyx/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.108.0",
+    "@tanstack/react-query": "^5.101.0",
+    "base64-arraybuffer": "^1.0.2",
+    "expo": "~56.0.11",
+    "expo-constants": "~56.0.18",
+    "expo-dev-client": "~56.0.20",
+    "expo-image-picker": "~56.0.17",
+    "expo-linking": "~56.0.14",
+    "expo-router": "~56.2.10",
+    "expo-secure-store": "~56.0.4",
+    "expo-status-bar": "~56.0.4",
+    "expo-web-browser": "~56.0.0",
+    "nativewind": "^4.2.5",
+    "react": "19.2.7",
+    "react-native": "0.85.3",
+    "react-native-gesture-handler": "~2.31.2",
+    "react-native-reanimated": "~4.3.1",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.25.2",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.0",
+    "@types/react": "^19.0.0",
+    "eas-cli": "^20.1.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "^6.0.3"
+  }
+}

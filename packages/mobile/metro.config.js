@@ -1,0 +1,22 @@
+const { getDefaultConfig } = require('expo/metro-config')
+const { withNativeWind } = require('nativewind/metro')
+const path = require('path')
+
+const projectRoot = __dirname
+const workspaceRoot = path.resolve(projectRoot, '../..')
+
+const config = getDefaultConfig(projectRoot)
+
+// Monorepo: allow Metro to resolve packages from the workspace root
+config.watchFolders = [workspaceRoot]
+config.resolver.nodeModulesPaths = [
+  path.resolve(projectRoot, 'node_modules'),
+  path.resolve(workspaceRoot, 'node_modules'),
+]
+
+// Resolve @logyx/shared from source directly
+config.resolver.extraNodeModules = {
+  '@logyx/shared': path.resolve(workspaceRoot, 'packages/shared/src'),
+}
+
+module.exports = withNativeWind(config, { input: './global.css' })
