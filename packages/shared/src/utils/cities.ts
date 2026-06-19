@@ -44,3 +44,25 @@ export const CARGO_TYPE_LABELS = {
   oversized: 'Sobredimensionada',
   livestock: 'Animales vivos',
 } as const
+
+// Tipos de vehículo para el perfil de flota del transportista (Feature 1.1)
+export type VehicleType =
+  | 'pickup'
+  | 'van'
+  | 'truck_small'
+  | 'truck_medium'
+  | 'truck_large'
+  | 'trailer'
+  | 'refrigerated'
+
+export const VEHICLE_TYPE_LABELS: Record<VehicleType, string> = {
+  pickup: 'Camioneta / Pickup',
+  van: 'Furgoneta',
+  truck_small: 'Camión ligero (≤3.5 t)',
+  truck_medium: 'Camión mediano (3.5–10 t)',
+  truck_large: 'Camión pesado (>10 t)',
+  trailer: 'Tráiler / Semirremolque',
+  refrigerated: 'Furgón refrigerado',
+}
+
+export const VEHICLE_TYPES = Object.keys(VEHICLE_TYPE_LABELS) as VehicleType[]

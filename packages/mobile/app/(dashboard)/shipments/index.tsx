@@ -35,7 +35,10 @@ interface ShipmentRow {
     destination_address: string
     weight_kg: number
     required_date: string
+    requester_org_id: string
+    organizations: { name: string } | null
   }
+}
 }
 
 export default function ShipmentsScreen() {
@@ -53,7 +56,7 @@ export default function ShipmentsScreen() {
       const { data } = await supabase
         .from('shipments')
         .select(
-          'id, request_id, status, tracking_code, shipment_requests(origin_address, destination_address, weight_kg, required_date)',
+          'id, request_id, status, tracking_code, shipment_requests(origin_address, destination_address, weight_kg, required_date, requester_org_id, organizations!shipment_requests_requester_org_id_fkey(name))',
         )
         .order('id', { ascending: false })
       setShipments((data as ShipmentRow[] | null) ?? [])
@@ -112,13 +115,29 @@ export default function ShipmentsScreen() {
                 <Text className="text-sm font-semibold text-brand-600">{item.tracking_code}</Text>
                 <StatusBadge status={item.status} />
               </View>
-              <Text className="mt-2 text-sm text-gray-900">
-                {item.shipment_requests.origin_address} → {item.shipment_requests.destination_address}
-              </Text>
-              <Text className="mt-1 text-xs text-gray-500">
-                {formatWeight(item.shipment_requests.weight_kg)} · requerido{' '}
-                {formatDate(item.shipment_requests.required_date)}
-              </Text>
+              <View className="mt-2 flex-row items-center justify-between">
+                <Text className="text-sm text-gray-900 flex-1">
+                  {item.shipment_requests.origin_address} → {item.shipment_requests.destination_address}
+                </Text>
+              </View>
+              <View className="mt-1 flex-row items-center justify-between">
+                <Text className="text-xs text-gray-500">
+                  {formatWeight(item.shipment_requests.weight_kg)} · requerido{' '}
+                  {formatDate(item.shipment_requests.required_date)}
+                </Text>
+                {item.shipment_requests.organizations?.name && (
+                  <TouchableOpacity
+                    onPress={(e) => {
+                      e.stopPropagation()
+                      router.push(`/org/${item.shipment_requests.requester_org_id}`)
+                    }}
+                  >
+                    <Text className="text-xs font-semibold text-brand-600">
+                      {item.shipment_requests.organizations.name}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             </TouchableOpacity>
           )}
         />

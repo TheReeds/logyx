@@ -3,8 +3,8 @@ import { Card, CardContent } from '@/components/ui/card'
 
 export default function MarketplaceLoading() {
   return (
-    <div className="p-6">
-      <Skeleton className="mb-6 h-8 w-48" />
+    <div className="p-8 space-y-6 w-full">
+      <Skeleton className="h-8 w-48" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <Card key={i}>

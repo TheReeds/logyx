@@ -46,16 +46,16 @@ export default async function DocumentsPage() {
   )
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Documentos</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="p-8 space-y-6 w-full">
+      <div>
+        <h1 className="text-2xl font-black tracking-tight text-foreground">Documentos</h1>
+        <p className="text-sm text-muted-foreground mt-1">
           Guías de remisión, comprobantes y evidencias de tus envíos. Súbelos desde el detalle de cada envío.
         </p>
       </div>
 
       {withUrls.length === 0 ? (
-        <Card>
+        <Card className="border border-border shadow-sm bg-card">
           <CardContent className="flex flex-col items-center gap-3 py-12">
             <FileText className="h-8 w-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
@@ -64,7 +64,7 @@ export default async function DocumentsPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="border border-border shadow-sm bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -85,7 +85,7 @@ export default async function DocumentsPage() {
                     {d.shipments?.tracking_code ? (
                       <Link
                         href={`/shipments/${d.shipments.request_id}`}
-                        className="font-mono text-sm text-primary hover:underline"
+                        className="font-mono text-sm font-bold text-primary hover:underline"
                       >
                         {d.shipments.tracking_code}
                       </Link>
@@ -105,7 +105,7 @@ export default async function DocumentsPage() {
                         href={d.signedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <ExternalLink className="h-3 w-3" />
                         Ver

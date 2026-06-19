@@ -12,7 +12,7 @@ import { CostBreakdown } from '@/components/cost-breakdown'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select } from '@/components/ui/select'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { DatePicker } from '@/components/ui/date-picker'
 
@@ -113,15 +113,20 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid max-w-4xl gap-6 lg:grid-cols-[1fr_320px]">
+    <form onSubmit={handleSubmit} className="grid max-w-7xl gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="originCity">Ciudad de origen</Label>
-            <Select id="originCity" value={originCity} onChange={(e) => setOriginCity(e.target.value)}>
-              {PERU_CITIES.map((c) => (
-                <option key={c.name} value={c.name}>{c.name} ({c.region})</option>
-              ))}
+            <Select value={originCity} onValueChange={setOriginCity}>
+              <SelectTrigger id="originCity">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PERU_CITIES.map((c) => (
+                  <SelectItem key={c.name} value={c.name}>{c.name} ({c.region})</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
@@ -136,10 +141,15 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="destinationCity">Ciudad de destino</Label>
-            <Select id="destinationCity" value={destinationCity} onChange={(e) => setDestinationCity(e.target.value)}>
-              {PERU_CITIES.map((c) => (
-                <option key={c.name} value={c.name}>{c.name} ({c.region})</option>
-              ))}
+            <Select value={destinationCity} onValueChange={setDestinationCity}>
+              <SelectTrigger id="destinationCity">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PERU_CITIES.map((c) => (
+                  <SelectItem key={c.name} value={c.name}>{c.name} ({c.region})</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
@@ -166,10 +176,15 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="cargoType">Tipo de carga</Label>
-            <Select id="cargoType" value={cargoType} onChange={(e) => setCargoType(e.target.value as CargoType)}>
-              {(Object.entries(CARGO_TYPE_LABELS) as [CargoType, string][]).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))}
+            <Select value={cargoType} onValueChange={(v) => setCargoType(v as CargoType)}>
+              <SelectTrigger id="cargoType">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(Object.entries(CARGO_TYPE_LABELS) as [CargoType, string][]).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
           <div className="space-y-2 sm:col-span-2">
@@ -205,7 +220,7 @@ export function NewRequestForm({ orgId }: { orgId: string }) {
 
         {error && <p className="text-sm text-destructive">{error}</p>}
 
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" disabled={loading} variant="primary-round" size="pill">
           {loading ? 'Publicando…' : 'Publicar solicitud'}
         </Button>
       </div>

@@ -9,8 +9,11 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ShipmentTracker } from '@/components/shipments/shipment-tracker'
 import { ReviewForm } from '@/components/shipments/review-form'
 import { DocumentsPanel } from '@/components/shipments/documents-panel'
+import { IncidentPanel } from '@/components/shipments/incident-panel'
+import { RouteMap } from '@/components/route-map'
+import { ConsolidationCard } from '@/components/shipments/consolidation-card'
 import { OffersPanel } from './offers-panel'
-import { ArrowLeft, Weight, Clock, DollarSign, Hash } from 'lucide-react'
+import { ArrowLeft, Weight, Clock, DollarSign, Hash, MapPin, Flag, Layers } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Detalle de solicitud' }
 
@@ -63,45 +66,134 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
   }
 
   return (
-    <div className="p-6">
-      <Link href="/shipments" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+    <div className="p-8 space-y-6 w-full">
+      <Link href="/shipments" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <ArrowLeft className="h-4 w-4" />
         Volver a mis solicitudes
       </Link>
 
-      <div className="mt-4 max-w-3xl space-y-6">
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-start justify-between">
-              <div>
-                <h1 className="text-lg font-bold text-foreground">
-                  {request.origin_address} → {request.destination_address}
+      <div className="space-y-6">
+        <Card className="border border-border shadow-sm bg-card overflow-hidden">
+          <div className="h-1 bg-primary w-full" />
+          <CardContent className="p-6 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-black tracking-wider uppercase text-muted-foreground bg-slate-100 px-2 py-0.5 rounded">
+                    Solicitud de carga
+                  </span>
+                  {shipment && (
+                    <Badge variant="neutral" className="font-mono text-[10px] font-bold py-0.5 px-2 bg-blue-50 text-blue-700 border border-blue-100">
+                      Tracking: {shipment.tracking_code}
+                    </Badge>
+                  )}
+                </div>
+                <h1 className="text-xl font-black text-foreground mt-1 tracking-tight">
+                  Detalles del Envío
                 </h1>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                  <span className="inline-flex items-center gap-1"><Weight className="h-3.5 w-3.5" />{formatWeight(request.weight_kg)}</span>
-                  <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />recojo {formatDateTime(request.required_date)}</span>
-                  <span>{CARGO_TYPE_LABELS[request.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? request.cargo_type}</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge variant={statusVariant(request.status)} className="px-3 py-1 font-bold text-xs capitalize">
+                  {request.status}
+                </Badge>
+              </div>
+            </div>
+
+            {/* Route Map Flow Design */}
+            <div className="relative flex flex-col md:flex-row items-start md:items-center gap-6 p-4 rounded-xl border border-slate-100 bg-slate-50/50">
+              {/* Origin */}
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                  <MapPin className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Punto de Recojo</p>
+                  <p className="text-sm font-bold text-foreground mt-0.5 leading-snug truncate">{request.origin_address}</p>
                 </div>
               </div>
-              <Badge variant={statusVariant(request.status)}>{request.status}</Badge>
+
+              {/* Dotted Line Connector for Desktop */}
+              <div className="hidden md:flex flex-col items-center justify-center w-12 shrink-0">
+                <div className="h-0.5 w-full border-t border-dashed border-slate-300" />
+              </div>
+
+              {/* Destination */}
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                  <Flag className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Destino de Entrega</p>
+                  <p className="text-sm font-bold text-foreground mt-0.5 leading-snug truncate">{request.destination_address}</p>
+                </div>
+              </div>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">{request.cargo_description}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-              {request.total_cost_estimate != null && (
-                <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <DollarSign className="h-3.5 w-3.5" />
-                  Costo estimado: <span className="font-semibold text-foreground">{formatCurrency(request.total_cost_estimate)}</span>
-                </span>
-              )}
-              {shipment && (
-                <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <Hash className="h-3.5 w-3.5" />
-                  Tracking: <span className="font-mono font-semibold text-primary">{shipment.tracking_code}</span>
-                </span>
-              )}
+
+            {/* Grid metrics */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-100 bg-card">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                  <Weight className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Peso total</p>
+                  <p className="text-sm font-bold text-foreground mt-0.5">{formatWeight(request.weight_kg)}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-100 bg-card">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                  <Clock className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Fecha límite</p>
+                  <p className="text-xs font-bold text-foreground mt-0.5">{formatDateTime(request.required_date)}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-100 bg-card">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                  <Layers className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Tipo de carga</p>
+                  <p className="text-xs font-bold text-foreground mt-0.5 capitalize">
+                    {CARGO_TYPE_LABELS[request.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? request.cargo_type}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-100 bg-card">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                  <DollarSign className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Presupuesto</p>
+                  <p className="text-sm font-black text-emerald-700 mt-0.5">
+                    {request.total_cost_estimate != null ? formatCurrency(request.total_cost_estimate) : '—'}
+                  </p>
+                </div>
+              </div>
             </div>
+
+            {/* Description / Instructions */}
+            {request.cargo_description && (
+              <div className="space-y-1.5 p-4 rounded-xl border border-slate-100 bg-slate-50/30">
+                <p className="text-[10px] font-black text-slate-600 uppercase tracking-wider">Instrucciones y descripción</p>
+                <p className="text-sm text-foreground/90 leading-relaxed font-medium">{request.cargo_description}</p>
+              </div>
+            )}
           </CardContent>
         </Card>
+
+        {request.origin_lat != null && request.destination_lat != null && (
+          <RouteMap
+            origin={{ lat: request.origin_lat, lng: request.origin_lng }}
+            destination={{ lat: request.destination_lat, lng: request.destination_lng }}
+          />
+        )}
+
+        {isOwner && <ConsolidationCard requestId={request.id} selfOrgId={org.id} />}
 
         {shipment && (
           <ShipmentTracker
@@ -116,9 +208,13 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
 
         {shipment && isParticipant && <DocumentsPanel shipmentId={shipment.id} />}
 
+        {shipment && isParticipant && (
+          <IncidentPanel shipmentId={shipment.id} selfOrgId={org.id} canReport={isParticipant} />
+        )}
+
         {reviewTarget &&
           (alreadyReviewed ? (
-            <Card>
+            <Card className="border border-border shadow-sm bg-card">
               <CardContent className="pt-6">
                 <p className="text-sm text-muted-foreground">✓ Ya calificaste este envío.</p>
               </CardContent>
@@ -135,6 +231,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
           requestId={request.id}
           requestStatus={request.status}
           isOwner={isOwner}
+          selfOrgId={org.id}
         />
       </div>
     </div>

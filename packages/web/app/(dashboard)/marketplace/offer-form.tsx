@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Send, Clock, HandCoins, CalendarDays } from 'lucide-react'
 
 export function OfferForm({
   requestId,
@@ -28,8 +29,15 @@ export function OfferForm({
 
   if (!open) {
     return (
-      <Button type="button" onClick={() => setOpen(true)}>
-        Enviar oferta
+      <Button 
+        type="button" 
+        variant="primary-round"
+        size="sm"
+        className="font-bold flex items-center gap-1.5"
+        onClick={() => setOpen(true)}
+      >
+        <Send className="h-3.5 w-3.5" />
+        Enviar Oferta de Servicio
       </Button>
     )
   }
@@ -76,56 +84,92 @@ export function OfferForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor={`price-${requestId}`}>Precio ofrecido (S/)</Label>
-          <Input
-            id={`price-${requestId}`}
-            type="number"
-            min={1}
-            step="0.01"
-            required
-            value={price || ''}
-            onChange={(e) => setPrice(Number(e.target.value))}
-          />
+    <form onSubmit={handleSubmit} className="space-y-4 text-left">
+      <div className="flex items-center gap-1.5 pb-2 border-b border-slate-100">
+        <HandCoins className="h-4 w-4 text-primary" />
+        <span className="text-xs font-black text-slate-700 uppercase tracking-wide">Nueva Oferta de Transporte</span>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`price-${requestId}`} className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+            Precio Ofertado (S/)
+          </Label>
+          <div className="relative">
+            <span className="absolute left-3 top-2 text-xs font-bold text-muted-foreground">S/</span>
+            <Input
+              id={`price-${requestId}`}
+              type="number"
+              min={1}
+              step="0.01"
+              required
+              placeholder="0.00"
+              className="pl-8 text-xs font-semibold bg-white border-slate-200"
+              value={price || ''}
+              onChange={(e) => setPrice(Number(e.target.value))}
+            />
+          </div>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={`hours-${requestId}`}>Tiempo estimado (horas)</Label>
-          <Input
-            id={`hours-${requestId}`}
-            type="number"
-            min={1}
-            max={168}
-            required
-            value={hours}
-            onChange={(e) => setHours(Number(e.target.value))}
-          />
+
+        <div className="space-y-1.5">
+          <Label htmlFor={`hours-${requestId}`} className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+            Tiempo de Entrega (Horas)
+          </Label>
+          <div className="relative">
+            <Clock className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              id={`hours-${requestId}`}
+              type="number"
+              min={1}
+              max={168}
+              required
+              className="pl-9 text-xs font-semibold bg-white border-slate-200"
+              value={hours}
+              onChange={(e) => setHours(Number(e.target.value))}
+            />
+          </div>
         </div>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor={`notes-${requestId}`}>Notas (opcional)</Label>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`notes-${requestId}`} className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+          Notas Adicionales (Opcional)
+        </Label>
         <Input
           id={`notes-${requestId}`}
           type="text"
           maxLength={300}
-          placeholder="Ej. unidad refrigerada disponible, recojo inmediato"
+          placeholder="Ej: Unidad refrigerada disponible, cargador hidráulico, etc."
+          className="text-xs font-semibold bg-white border-slate-200"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
         />
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="text-xs font-semibold text-destructive">{error}</p>}
 
-      <div className="flex gap-2">
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Enviando…' : 'Confirmar oferta'}
+      <div className="flex gap-2 pt-2">
+        <Button 
+          type="submit" 
+          disabled={loading}
+          className="text-xs font-bold h-9 px-4"
+        >
+          {loading ? 'Enviando…' : 'Confirmar y Enviar Oferta'}
         </Button>
-        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+        <Button 
+          type="button" 
+          variant="outline" 
+          className="text-xs font-bold h-9 px-4"
+          onClick={() => setOpen(false)}
+        >
           Cancelar
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">La oferta expira automáticamente en 48 horas.</p>
+      
+      <div className="flex items-center gap-1 text-[10px] text-muted-foreground pt-1">
+        <CalendarDays className="h-3 w-3" />
+        <span>Las ofertas expiran automáticamente después de 48 horas de vigencia.</span>
+      </div>
     </form>
   )
 }

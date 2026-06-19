@@ -63,4 +63,17 @@ describe('calculateCost', () => {
     const r = calculateCost(eq(0), eq(2), 500, 'general')
     expect(r.handlingFee).toBe(20)
   })
+
+  it('usa la distancia real (override) en vez de haversine cuando se provee', () => {
+    const haversine = calculateCost(eq(0), eq(2), 1000, 'general')
+    const real = calculateCost(eq(0), eq(2), 1000, 'general', 300)
+    expect(real.distanceKm).toBe(300)
+    // mayor distancia real ⇒ mayor costo base que la estimación en línea recta
+    expect(real.baseCost).toBeGreaterThan(haversine.baseCost)
+  })
+
+  it('ignora override no positivo y cae a haversine', () => {
+    const r = calculateCost(eq(0), eq(2), 1000, 'general', 0)
+    expect(r.distanceKm).toBeCloseTo(222.4, 1)
+  })
 })

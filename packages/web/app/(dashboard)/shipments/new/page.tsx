@@ -11,11 +11,13 @@ export default async function NewShipmentPage() {
   if (org.type === 'carrier') redirect('/marketplace')
 
   return (
-    <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-foreground">Nueva solicitud de carga</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Publica tu carga en el marketplace y recibe ofertas de transportistas verificados.
-      </p>
+    <div className="p-8 space-y-6 w-full">
+      <div>
+        <h1 className="text-2xl font-black tracking-tight text-foreground">Nueva solicitud de carga</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Publica tu carga en el marketplace y recibe ofertas de transportistas verificados.
+        </p>
+      </div>
       <NewRequestForm orgId={org.id} />
     </div>
   )

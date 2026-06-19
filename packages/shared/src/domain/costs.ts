@@ -47,8 +47,13 @@ export function calculateCost(
   destination: GeoPoint,
   weightKg: number,
   cargoType: CargoType,
+  /** Distancia real (p.ej. de OpenRouteService). Si se omite, usa haversine. */
+  distanceKmOverride?: number,
 ): CostBreakdown {
-  const distanceKm = Math.round(haversineDistance(origin, destination) * 10) / 10
+  const distanceKm =
+    distanceKmOverride != null && distanceKmOverride > 0
+      ? Math.round(distanceKmOverride * 10) / 10
+      : Math.round(haversineDistance(origin, destination) * 10) / 10
   const baseCost = Math.round(calculateBaseCost(distanceKm, weightKg, cargoType) * 100) / 100
   const tollEstimate = estimateTolls(origin, destination)
   const fuelSurcharge = Math.round(baseCost * FUEL_SURCHARGE_RATE * 100) / 100

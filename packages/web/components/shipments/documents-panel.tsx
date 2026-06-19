@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Select } from '@/components/ui/select'
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
 import { ExternalLink, Upload, FileText } from 'lucide-react'
 
 const BUCKET = 'shipment-documents'
@@ -95,18 +95,23 @@ export function DocumentsPanel({ shipmentId }: { shipmentId: string }) {
   }
 
   return (
-    <Card>
+    <Card className="border border-border shadow-sm bg-card">
       <CardHeader>
-        <CardTitle className="text-sm">Documentos</CardTitle>
+        <CardTitle className="text-sm font-bold">Documentos</CardTitle>
       </CardHeader>
       <CardContent>
         {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <Select value={type} onChange={(e) => setType(e.target.value as DocumentType)} className="w-auto">
-            {DOC_TYPES.map((t) => (
-              <option key={t} value={t}>{DOCUMENT_TYPE_LABELS[t]}</option>
-            ))}
+          <Select value={type} onValueChange={(v) => setType(v as DocumentType)}>
+            <SelectTrigger className="w-auto">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DOC_TYPES.map((t) => (
+                <SelectItem key={t} value={t}>{DOCUMENT_TYPE_LABELS[t]}</SelectItem>
+              ))}
+            </SelectContent>
           </Select>
           <div className="relative">
             <input
@@ -132,14 +137,14 @@ export function DocumentsPanel({ shipmentId }: { shipmentId: string }) {
             Cargando documentos…
           </div>
         ) : docs.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             <FileText className="h-6 w-6" />
             Sin documentos aún. Sube la guía de remisión, comprobante o evidencia de entrega.
           </div>
         ) : (
           <div className="space-y-2">
             {docs.map((d) => (
-              <div key={d.id} className="flex items-center justify-between rounded-lg border p-3">
+              <div key={d.id} className="flex items-center justify-between rounded-lg border border-border p-3">
                 <div>
                   <Badge variant="secondary" className="mb-1">{DOCUMENT_TYPE_LABELS[d.type]}</Badge>
                   <p className="text-xs text-muted-foreground">{formatDateTime(d.created_at)}</p>

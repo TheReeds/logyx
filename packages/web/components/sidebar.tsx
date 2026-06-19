@@ -2,13 +2,10 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import {
   LayoutDashboard,
   Package,
@@ -16,7 +13,11 @@ import {
   DollarSign,
   FileText,
   Star,
+  Truck,
+  Radar,
+  CornerDownLeft,
   LogOut,
+  MessageSquare,
   type LucideIcon,
 } from 'lucide-react'
 import type { OrganizationType } from '@logyx/shared/types/domain'
@@ -28,35 +29,49 @@ interface NavItem {
 }
 
 const ALL_NAV_ITEMS: Record<string, NavItem> = {
-  dashboard:   { href: '/dashboard',   label: 'Inicio',      icon: LayoutDashboard },
-  shipments:   { href: '/shipments',   label: 'Envíos',      icon: Package },
+  dashboard: { href: '/dashboard', label: 'Inicio', icon: LayoutDashboard },
+  shipments: { href: '/shipments', label: 'Envíos', icon: Package },
   marketplace: { href: '/marketplace', label: 'Marketplace', icon: Store },
-  costs:       { href: '/costs',       label: 'Cotizador',   icon: DollarSign },
-  documents:   { href: '/documents',   label: 'Documentos',  icon: FileText },
-  reputation:  { href: '/reputation',  label: 'Reputación',  icon: Star },
+  costs: { href: '/costs', label: 'Cotizador', icon: DollarSign },
+  messages: { href: '/messages', label: 'Mensajes', icon: MessageSquare },
+  documents: { href: '/documents', label: 'Documentos', icon: FileText },
+  reputation: { href: '/reputation', label: 'Reputación', icon: Star },
+  fleet: { href: '/fleet', label: 'Mi flota', icon: Truck },
+  returns: { href: '/returns', label: 'Retornos', icon: CornerDownLeft },
+  operator: { href: '/operator', label: 'Operaciones', icon: Radar },
 }
 
 const NAV_BY_ORG_TYPE: Record<OrganizationType, NavItem[]> = {
-  pyme:     [ALL_NAV_ITEMS.dashboard!, ALL_NAV_ITEMS.shipments!, ALL_NAV_ITEMS.marketplace!, ALL_NAV_ITEMS.costs!, ALL_NAV_ITEMS.documents!, ALL_NAV_ITEMS.reputation!],
-  carrier:  [ALL_NAV_ITEMS.dashboard!, ALL_NAV_ITEMS.marketplace!, ALL_NAV_ITEMS.shipments!, ALL_NAV_ITEMS.documents!, ALL_NAV_ITEMS.reputation!],
-  operator: [ALL_NAV_ITEMS.dashboard!, ALL_NAV_ITEMS.marketplace!, ALL_NAV_ITEMS.shipments!, ALL_NAV_ITEMS.costs!, ALL_NAV_ITEMS.documents!, ALL_NAV_ITEMS.reputation!],
+  pyme: [ALL_NAV_ITEMS.dashboard!, ALL_NAV_ITEMS.shipments!, ALL_NAV_ITEMS.marketplace!, ALL_NAV_ITEMS.messages!, ALL_NAV_ITEMS.costs!, ALL_NAV_ITEMS.documents!, ALL_NAV_ITEMS.reputation!],
+  carrier: [ALL_NAV_ITEMS.dashboard!, ALL_NAV_ITEMS.marketplace!, ALL_NAV_ITEMS.returns!, ALL_NAV_ITEMS.shipments!, ALL_NAV_ITEMS.messages!, ALL_NAV_ITEMS.fleet!, ALL_NAV_ITEMS.documents!, ALL_NAV_ITEMS.reputation!],
+  operator: [ALL_NAV_ITEMS.dashboard!, ALL_NAV_ITEMS.operator!, ALL_NAV_ITEMS.marketplace!, ALL_NAV_ITEMS.shipments!, ALL_NAV_ITEMS.messages!, ALL_NAV_ITEMS.reputation!],
 }
 
 export function Sidebar({
   org,
-  user,
   orgType,
   orgTypeLabel,
 }: {
-  org: { name: string } | null
-  user: { email?: string | null }
+  org: { name: string; id: string } | null
   orgType: OrganizationType
   orgTypeLabel: string
 }) {
   const pathname = usePathname()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [unread, setUnread] = useState(0)
   const navItems = NAV_BY_ORG_TYPE[orgType]
+
+  useEffect(() => {
+    if (!org?.id) return
+    const supabase = createClient()
+    supabase
+      .from('messages')
+      .select('id', { count: 'exact', head: true })
+      .or(`carrier_org_id.eq.${org.id},sender_org_id.eq.${org.id}`)
+      .eq('read', false)
+      .then(({ count }) => setUnread(count ?? 0))
+  }, [org?.id])
 
   async function handleSignOut() {
     setLoading(true)
@@ -67,12 +82,27 @@ export function Sidebar({
   }
 
   return (
-    <aside className="hidden w-56 flex-shrink-0 border-r bg-card lg:flex lg:flex-col">
-      <div className="flex h-14 items-center border-b px-4">
-        <span className="text-xl font-bold text-primary">LOGYX</span>
+    <aside className="hidden w-56 flex-shrink-0 border-r border-slate-800 bg-[#0B1528] lg:flex lg:flex-col">
+      {/* Brand logo section */}
+      <div className="flex h-16 items-center justify-center px-4 border-b border-slate-800 bg-[#080E1C]">
+        <div className="logyx-brand-container">
+          {/* Atrás de este algo: Background corporate card element with line and telemetry grid */}
+          <div className="logyx-brand-backdrop">
+            <div className="logyx-brand-backdrop-grid" />
+            <div className="logyx-brand-backdrop-line" />
+          </div>
+
+          {/* Logo text: LO (white/slate) and GYX (gradient blue) */}
+          <div className="logyx-brand-text">
+            <span className="logyx-brand-lo">LO</span>
+            <span className="logyx-brand-gyx">GYX</span>
+            <span className="logyx-brand-dot animate-pulse" />
+          </div>
+        </div>
       </div>
 
-      <nav className="flex-1 space-y-1 px-2 py-4">
+      {/* Nav items list */}
+      <nav className="flex-1 space-y-1.5 px-2 py-4">
         {navItems.map((item) => {
           const Icon = item.icon
           const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
@@ -81,41 +111,50 @@ export function Sidebar({
               key={item.href}
               href={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                'flex items-center gap-3 px-3 py-2 text-sm transition-all duration-150',
                 isActive
-                  ? 'bg-primary/10 font-semibold text-primary'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                  ? 'bg-primary/20 font-bold text-white border-l-2 border-primary rounded-r-lg rounded-l-none'
+                  : 'text-slate-400 hover:bg-slate-800/40 hover:text-white rounded-lg',
               )}
             >
-              <Icon className="h-4 w-4" />
-              {item.label}
+              <Icon className={cn("h-4 w-4", isActive ? "text-primary" : "text-slate-400")} />
+              <span className="flex-1">{item.label}</span>
+              {item.href === '/messages' && unread > 0 && (
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-black text-destructive-foreground">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
             </Link>
           )
         })}
       </nav>
 
-      <Separator />
-
-      <div className="space-y-2 p-4">
+      {/* Bottom profile / logout section */}
+      <div className="mt-auto border-t border-slate-800 p-4 bg-[#080E1C]/80">
         {org && (
-          <div>
-            <p className="truncate text-sm font-medium text-foreground">{org.name}</p>
-            <Badge variant="secondary" className="mt-0.5 text-[10px] uppercase tracking-wide">
-              {orgTypeLabel}
-            </Badge>
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-xs font-black text-slate-200">
+              {org.name.slice(0, 2).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-slate-100" title={org.name}>
+                {org.name}
+              </p>
+              <p className="text-[9px] font-black uppercase tracking-wider text-slate-500">
+                {orgTypeLabel}
+              </p>
+            </div>
           </div>
         )}
-        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-        <Button
-          variant="ghost"
-          size="sm"
+        <button
+          type="button"
           onClick={handleSignOut}
           disabled={loading}
-          className="w-full justify-start text-muted-foreground"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-slate-800/50 hover:text-red-400 transition-colors"
         >
           <LogOut className="h-4 w-4" />
-          {loading ? 'Cerrando sesión…' : 'Cerrar sesión'}
-        </Button>
+          <span className="font-semibold text-xs">{loading ? 'Cerrando sesión…' : 'Cerrar sesión'}</span>
+        </button>
       </div>
     </aside>
   )

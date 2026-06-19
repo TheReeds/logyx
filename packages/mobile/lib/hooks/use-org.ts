@@ -7,6 +7,7 @@ export interface OrgInfo {
   name: string
   type: OrganizationType
   ruc: string
+  verified: boolean
 }
 
 // Caché de módulo: la org no cambia durante la sesión
@@ -37,7 +38,7 @@ export function useOrg() {
       }
       const { data } = await supabase
         .from('organizations')
-        .select('id, name, type, ruc')
+        .select('id, name, type, ruc, verified')
         .eq('id', profile.organization_id)
         .single()
       if (active) {

@@ -3,9 +3,9 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 
 export default function ReputationLoading() {
   return (
-    <div className="p-6">
-      <Skeleton className="mb-6 h-8 w-48" />
-      <div className="grid max-w-4xl gap-4 sm:grid-cols-2">
+    <div className="p-8 space-y-6 w-full">
+      <Skeleton className="h-8 w-48" />
+      <div className="grid gap-4 sm:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i}>
             <CardHeader>

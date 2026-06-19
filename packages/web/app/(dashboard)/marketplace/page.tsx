@@ -1,13 +1,9 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { formatCurrency, formatDateTime, formatRating, formatWeight } from '@logyx/shared/utils/format'
-import { CARGO_TYPE_LABELS } from '@logyx/shared/utils/cities'
 import { getUserOrg } from '@/lib/auth/org'
-import { OFFER_STATUS_LABELS } from '@/lib/status'
-import { OfferForm } from './offer-form'
-import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { MapPin, Weight, Clock, Star } from 'lucide-react'
+import { Building } from 'lucide-react'
+import { MarketplaceRealtime } from './marketplace-realtime'
 
 export const metadata: Metadata = { title: 'Marketplace' }
 
@@ -25,76 +21,36 @@ export default async function MarketplacePage() {
     .eq('status', 'open')
     .order('required_date', { ascending: true })
 
-  const openRequests = (requests ?? []).filter((r) => r.requester_org_id !== org.id)
+  const openRequests = (requests ?? [])
+    .filter((r) => r.requester_org_id !== org.id)
+    .map((r) => ({
+      ...r,
+      shipment_offers: r.shipment_offers || [],
+    }))
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Marketplace</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="p-8 space-y-6 w-full">
+      <div>
+        <h1 className="text-2xl font-black tracking-tight text-foreground">Marketplace de Carga</h1>
+        <p className="text-sm text-muted-foreground mt-1">
           {isCarrier
-            ? 'Cargas abiertas esperando transportista. Envía tu oferta antes de que expire.'
-            : 'Cargas abiertas publicadas por otras empresas en la red.'}
+            ? 'Encuentra cargas disponibles publicadas por PYMEs y clientes corporativos en tiempo real.'
+            : 'Cargas abiertas disponibles publicadas por otras empresas en la plataforma.'}
         </p>
       </div>
 
       {openRequests.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            No hay solicitudes abiertas por ahora. Vuelve más tarde.
+        <Card className="border border-border shadow-sm bg-card">
+          <CardContent className="py-16 text-center space-y-2">
+            <Building className="h-10 w-10 text-slate-300 mx-auto" />
+            <p className="text-sm font-semibold text-foreground">Sin cargas disponibles</p>
+            <p className="text-xs text-muted-foreground max-w-xs mx-auto">
+              No hay solicitudes de transporte abiertas en la red en este momento. Vuelve a consultar más tarde.
+            </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="max-w-3xl space-y-4">
-          {openRequests.map((r) => {
-            const myOffer = r.shipment_offers.find((o) => o.carrier_org_id === org.id)
-            return (
-              <Card key={r.id}>
-                <CardContent className="pt-6">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-2">
-                      <p className="text-sm font-semibold text-foreground">
-                        <MapPin className="mr-1 inline h-3.5 w-3.5 text-muted-foreground" />
-                        {r.origin_address} → {r.destination_address}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1"><Weight className="h-3 w-3" />{formatWeight(r.weight_kg)}</span>
-                        <span>{CARGO_TYPE_LABELS[r.cargo_type as keyof typeof CARGO_TYPE_LABELS] ?? r.cargo_type}</span>
-                        <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />recojo {formatDateTime(r.required_date)}</span>
-                      </div>
-                      <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                        <Star className="h-3 w-3 text-amber-400" />
-                        {r.organizations.name}{r.organizations.verified && <Badge variant="success" className="text-[10px]">Verificado</Badge>} · {formatRating(r.organizations.rating)}
-                      </p>
-                    </div>
-                    {r.total_cost_estimate != null && (
-                      <div className="text-right">
-                        <p className="text-xs text-muted-foreground">Estimado</p>
-                        <p className="text-lg font-bold text-foreground">{formatCurrency(r.total_cost_estimate)}</p>
-                      </div>
-                    )}
-                  </div>
-
-                  <p className="mt-3 text-sm text-muted-foreground">{r.cargo_description}</p>
-
-                  {isCarrier && (
-                    <div className="mt-4 border-t pt-4">
-                      {myOffer ? (
-                        <p className="text-sm text-muted-foreground">
-                          Ya ofertaste{' '}
-                          <span className="font-semibold text-foreground">{formatCurrency(myOffer.offered_price)}</span>{' '}
-                          — estado: {OFFER_STATUS_LABELS[myOffer.status]}
-                        </p>
-                      ) : (
-                        <OfferForm requestId={r.id} carrierOrgId={org.id} suggestedPrice={r.total_cost_estimate} />
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
+        <MarketplaceRealtime initialRequests={openRequests} isCarrier={isCarrier} org={org} />
       )}
     </div>
   )

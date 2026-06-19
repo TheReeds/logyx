@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { formatCurrency, formatDateTime, formatWeight } from '@logyx/shared/utils/format'
 import { CARGO_TYPE_LABELS } from '@logyx/shared/utils/cities'
 import { OFFER_STATUS_LABELS } from '@logyx/shared/utils/status'
@@ -11,13 +11,21 @@ import { StatusBadge } from '@/components/status-badge'
 import { ShipmentTracker } from '@/components/shipments/shipment-tracker'
 import { ReviewForm } from '@/components/shipments/review-form'
 import { DocumentsPanel } from '@/components/shipments/documents-panel'
+import { IncidentPanel } from '@/components/shipments/incident-panel'
+import { RouteMap } from '@/components/route-map'
+import { ConsolidationCard } from '@/components/shipments/consolidation-card'
 import { ReputationBadge } from '@/components/reputation/reputation-badge'
+import { NegotiationThread } from '@/components/shipments/negotiation-thread'
 
 interface RequestRow {
   id: string
   requester_org_id: string
   origin_address: string
   destination_address: string
+  origin_lat: number | null
+  origin_lng: number | null
+  destination_lat: number | null
+  destination_lng: number | null
   weight_kg: number
   cargo_type: string
   cargo_description: string
@@ -28,11 +36,17 @@ interface RequestRow {
 
 interface OfferRow {
   id: string
+  carrier_org_id: string
   offered_price: number
   estimated_hours: number
   notes: string | null
   status: OfferStatus
-  organizations: { name: string; rating: number; verified: boolean }
+  organizations: {
+    name: string
+    rating: number
+    verified: boolean
+    carriers: { capacity_kg: number; vehicle_types: string[] } | null
+  }
 }
 
 interface ShipmentRow {
@@ -45,6 +59,7 @@ interface ShipmentRow {
 }
 
 export default function RequestDetailScreen() {
+  const router = useRouter()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { org } = useOrg()
   const [request, setRequest] = useState<RequestRow | null>(null)
@@ -59,7 +74,7 @@ export default function RequestDetailScreen() {
     if (!id) return
     const { data: req } = await supabase
       .from('shipment_requests')
-      .select('id, requester_org_id, origin_address, destination_address, weight_kg, cargo_type, cargo_description, required_date, status, total_cost_estimate')
+      .select('id, requester_org_id, origin_address, destination_address, origin_lat, origin_lng, destination_lat, destination_lng, weight_kg, cargo_type, cargo_description, required_date, status, total_cost_estimate')
       .eq('id', id)
       .maybeSingle()
     setRequest((req as RequestRow | null) ?? null)
@@ -73,7 +88,7 @@ export default function RequestDetailScreen() {
 
     const { data: offerRows } = await supabase
       .from('shipment_offers')
-      .select('id, offered_price, estimated_hours, notes, status, organizations(name, rating, verified)')
+      .select('id, carrier_org_id, offered_price, estimated_hours, notes, status, organizations(name, rating, verified, carriers(capacity_kg, vehicle_types))')
       .eq('request_id', id)
       .order('offered_price', { ascending: true })
     setOffers((offerRows as OfferRow[] | null) ?? [])
@@ -177,6 +192,21 @@ export default function RequestDetailScreen() {
         </View>
       </View>
 
+      {request.origin_lat != null && request.destination_lat != null && (
+        <View className="mt-4">
+          <RouteMap
+            origin={{ lat: request.origin_lat, lng: request.origin_lng! }}
+            destination={{ lat: request.destination_lat, lng: request.destination_lng! }}
+          />
+        </View>
+      )}
+
+      {isOwner && org && (
+        <View className="mt-4">
+          <ConsolidationCard requestId={request.id} selfOrgId={org.id} />
+        </View>
+      )}
+
       {shipment && (
         <View className="mt-4">
           <ShipmentTracker
@@ -193,6 +223,12 @@ export default function RequestDetailScreen() {
       {shipment && (isOwner || org?.id === shipment.carrier_org_id) && (
         <View className="mt-4">
           <DocumentsPanel shipmentId={shipment.id} />
+        </View>
+      )}
+
+      {shipment && org && (isOwner || org.id === shipment.carrier_org_id) && (
+        <View className="mt-4">
+          <IncidentPanel shipmentId={shipment.id} selfOrgId={org.id} />
         </View>
       )}
 
@@ -233,10 +269,12 @@ export default function RequestDetailScreen() {
           <View key={offer.id} className="mb-3 rounded-xl border border-gray-200 bg-white p-4">
             <View className="flex-row items-center justify-between">
               <View className="flex-1 pr-2">
-                <Text className="text-sm font-medium text-gray-900">
-                  {offer.organizations.name}
-                  {offer.organizations.verified && ' ✓'}
-                </Text>
+                <TouchableOpacity onPress={() => router.push(`/org/${offer.carrier_org_id}`)}>
+                  <Text className="text-sm font-medium text-gray-900">
+                    {offer.organizations.name}
+                    {offer.organizations.verified && ' ✓'}
+                  </Text>
+                </TouchableOpacity>
                 <View className="mt-0.5 flex-row items-center gap-2">
                   <ReputationBadge rating={offer.organizations.rating} />
                   <Text className="text-xs text-gray-500">· {offer.estimated_hours} h estimadas</Text>
@@ -249,6 +287,16 @@ export default function RequestDetailScreen() {
                 <Text className="text-xs text-gray-500">{OFFER_STATUS_LABELS[offer.status]}</Text>
               </View>
             </View>
+
+            {offer.organizations.carriers &&
+              (offer.organizations.carriers.capacity_kg > 0 ||
+                offer.organizations.carriers.vehicle_types.length > 0) && (
+                <Text className="mt-2 text-xs text-gray-500">
+                  🚚 Capacidad {offer.organizations.carriers.capacity_kg.toLocaleString('es-PE')} kg
+                  {offer.organizations.carriers.vehicle_types.length > 0 &&
+                    ` · ${offer.organizations.carriers.vehicle_types.length} tipo(s)`}
+                </Text>
+              )}
 
             {offer.notes && <Text className="mt-2 text-sm text-gray-600">{offer.notes}</Text>}
 
@@ -271,6 +319,15 @@ export default function RequestDetailScreen() {
                   <Text className="text-center text-sm font-medium text-gray-700">Rechazar</Text>
                 </TouchableOpacity>
               </View>
+            )}
+
+            {isOwner && (offer.status === 'pending' || offer.status === 'accepted') && org && (
+              <NegotiationThread
+                requestId={request.id}
+                carrierOrgId={offer.carrier_org_id}
+                selfOrgId={org.id}
+                canNegotiate={canDecide && offer.status === 'pending'}
+              />
             )}
           </View>
         ))

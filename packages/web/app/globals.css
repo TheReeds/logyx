@@ -33,8 +33,20 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-bg: var(--warning-bg);
+  --color-info-bg: var(--info-bg);
+  --color-card-dark: var(--card-dark);
+  --color-card-dark-foreground: var(--card-dark-foreground);
+  --color-card-dark-muted: var(--card-dark-muted);
+
   --radius: 0.625rem;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -45,7 +57,7 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.50 0.20 240);
+    --primary: oklch(0.42 0.18 240);
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.965 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -57,7 +69,18 @@
     --destructive-foreground: oklch(0.985 0 0);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.50 0.20 240);
+    --ring: oklch(0.42 0.18 240);
+
+    --success: oklch(0.627 0.194 149);
+    --success-foreground: oklch(0.985 0 0);
+    --success-bg: oklch(0.96 0.07 150);
+    --warning: oklch(0.72 0.19 75);
+    --warning-foreground: oklch(0.36 0.13 60);
+    --warning-bg: oklch(0.96 0.07 75);
+    --info-bg: oklch(0.94 0.03 240);
+    --card-dark: oklch(0.18 0.04 260);
+    --card-dark-foreground: oklch(0.985 0 0);
+    --card-dark-muted: oklch(0.55 0.02 260);
   }
 }
 
@@ -70,3 +93,75 @@
     color: var(--foreground);
   }
 }
+
+/* LOGYX Brand Logo styles */
+.logyx-brand-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 1.25rem;
+  width: 100%;
+}
+
+.logyx-brand-backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.2) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  overflow: hidden;
+}
+
+.logyx-brand-backdrop-grid {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 45%;
+  opacity: 0.18;
+  background-image: linear-gradient(to right, #3b82f6 1px, transparent 1px);
+  background-size: 6px 100%;
+}
+
+.logyx-brand-backdrop-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 3.5rem;
+  background: linear-gradient(90deg, #3b82f6 0%, transparent 100%);
+}
+
+.logyx-brand-text {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1;
+}
+
+.logyx-brand-lo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #f8fafc;
+}
+
+.logyx-brand-gyx {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logyx-brand-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.8);
+}
+

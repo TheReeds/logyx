@@ -3,8 +3,8 @@ import { Card, CardContent } from '@/components/ui/card'
 
 export default function DocumentsLoading() {
   return (
-    <div className="p-6">
-      <Skeleton className="mb-6 h-8 w-48" />
+    <div className="p-8 space-y-6 w-full">
+      <Skeleton className="h-8 w-48" />
       <Card>
         <CardContent className="p-0">
           <div className="space-y-0">

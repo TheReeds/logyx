@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   FlatList,
@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { formatCurrency, formatDateTime, formatRating, formatWeight } from '@logyx/shared/utils/format'
 import { CARGO_TYPE_LABELS } from '@logyx/shared/utils/cities'
 import { OFFER_STATUS_LABELS } from '@logyx/shared/utils/status'
@@ -19,6 +19,7 @@ import { createOfferSchema } from '@logyx/shared/schemas/shipment'
 import type { OfferStatus } from '@logyx/shared/types/domain'
 import { supabase } from '@/lib/supabase/client'
 import { useOrg } from '@/lib/hooks/use-org'
+import { NegotiationThread } from '@/components/shipments/negotiation-thread'
 
 interface MarketRequest {
   id: string
@@ -37,8 +38,10 @@ interface MarketRequest {
 const inputClass = 'w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm'
 
 export default function MarketplaceScreen() {
+  const router = useRouter()
   const { org, loading: orgLoading } = useOrg()
   const [requests, setRequests] = useState<MarketRequest[] | null>(null)
+  const [knownOrgIds, setKnownOrgIds] = useState<Set<string>>(new Set())
   const [refreshing, setRefreshing] = useState(false)
   const [offerTarget, setOfferTarget] = useState<MarketRequest | null>(null)
 
@@ -52,6 +55,15 @@ export default function MarketplaceScreen() {
       .eq('status', 'open')
       .order('required_date', { ascending: true })
     setRequests(((data as MarketRequest[] | null) ?? []).filter((r) => r.requester_org_id !== org.id))
+
+    if (org.type === 'carrier') {
+      const { data: shipments } = await supabase
+        .from('shipments')
+        .select('request_id, shipment_requests!inner(requester_org_id)')
+        .eq('carrier_org_id', org.id)
+      const ids = new Set(shipments?.map((s: any) => s.shipment_requests?.requester_org_id).filter(Boolean) ?? [])
+      setKnownOrgIds(ids)
+    }
   }, [org])
 
   useFocusEffect(
@@ -109,22 +121,35 @@ export default function MarketplaceScreen() {
               <Text className="mt-1 text-xs text-gray-500">
                 {formatWeight(item.weight_kg)} · {cargoLabel} · recojo {formatDateTime(item.required_date)}
               </Text>
-              <Text className="mt-1 text-xs text-gray-400">
-                {item.organizations.name}
-                {item.organizations.verified && ' ✓'} · ⭐ {formatRating(item.organizations.rating)}
-              </Text>
+              <TouchableOpacity onPress={() => router.push(`/org/${item.requester_org_id}`)}>
+                <Text className="mt-1 text-xs text-gray-400">
+                  {item.organizations.name}
+                  {item.organizations.verified && ' ✓'} · ⭐ {formatRating(item.organizations.rating)}
+                  {knownOrgIds.has(item.requester_org_id) && <Text className="text-brand-600 font-semibold"> · Conocido</Text>}
+                </Text>
+              </TouchableOpacity>
               <Text className="mt-2 text-sm text-gray-600">{item.cargo_description}</Text>
 
               {isCarrier && (
                 <View className="mt-3 border-t border-gray-100 pt-3">
                   {myOffer ? (
-                    <Text className="text-sm text-gray-500">
-                      Ya ofertaste{' '}
-                      <Text className="font-semibold text-gray-900">
-                        {formatCurrency(myOffer.offered_price)}
-                      </Text>{' '}
-                      — {OFFER_STATUS_LABELS[myOffer.status]}
-                    </Text>
+                    <>
+                      <Text className="text-sm text-gray-500">
+                        Ya ofertaste{' '}
+                        <Text className="font-semibold text-gray-900">
+                          {formatCurrency(myOffer.offered_price)}
+                        </Text>{' '}
+                        — {OFFER_STATUS_LABELS[myOffer.status]}
+                      </Text>
+                      {myOffer.status === 'pending' && org && (
+                        <NegotiationThread
+                          requestId={item.id}
+                          carrierOrgId={org.id}
+                          selfOrgId={org.id}
+                          canNegotiate
+                        />
+                      )}
+                    </>
                   ) : (
                     <TouchableOpacity
                       className="rounded-xl bg-brand-600 py-2.5"

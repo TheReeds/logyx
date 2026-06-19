@@ -51,3 +51,24 @@ export function nextShipmentStatus(status: ShipmentStatus): ShipmentFlowStatus |
 export function shipmentFlowIndex(status: ShipmentStatus): number {
   return (SHIPMENT_FLOW as readonly ShipmentStatus[]).indexOf(status)
 }
+
+/** Garantía de servicio: toda solicitud abierta debería recibir oferta en ≤24h. */
+export const OFFER_SLA_HOURS = 24
+
+/** Horas transcurridas desde una fecha ISO hasta ahora. */
+export function hoursSince(iso: string): number {
+  return (Date.now() - new Date(iso).getTime()) / 36e5
+}
+
+/**
+ * Una solicitud incumple la garantía si sigue abierta, lleva más de
+ * OFFER_SLA_HOURS publicada y aún no recibió ninguna oferta. El operador
+ * debería intervenir (asignación manual).
+ */
+export function offerSlaBreached(
+  status: ShipmentStatus,
+  createdAt: string,
+  offersCount: number,
+): boolean {
+  return status === 'open' && offersCount === 0 && hoursSince(createdAt) > OFFER_SLA_HOURS
+}

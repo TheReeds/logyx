@@ -3,11 +3,13 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 
 export default function DashboardLoading() {
   return (
-    <div className="p-6">
-      <Skeleton className="mb-2 h-8 w-64" />
-      <Skeleton className="mb-8 h-4 w-48" />
+    <div className="p-8 space-y-6 w-full">
+      <div>
+        <Skeleton className="mb-2 h-8 w-64" />
+        <Skeleton className="h-4 w-96" />
+      </div>
 
-      <div className="grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i}>
             <CardHeader className="pb-2">
@@ -20,7 +22,7 @@ export default function DashboardLoading() {
         ))}
       </div>
 
-      <Card className="mt-8 max-w-4xl">
+      <Card className="w-full">
         <CardHeader>
           <Skeleton className="h-4 w-40" />
         </CardHeader>

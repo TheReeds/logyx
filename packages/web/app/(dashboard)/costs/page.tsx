@@ -5,11 +5,13 @@ export const metadata: Metadata = { title: 'Cotizador de costos' }
 
 export default function CostsPage() {
   return (
-    <div className="p-6">
-      <h1 className="mb-1 text-2xl font-bold text-foreground">Cotizador</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Estima el costo logístico de un envío antes de publicar tu solicitud.
-      </p>
+    <div className="p-8 space-y-6 w-full">
+      <div>
+        <h1 className="text-2xl font-black tracking-tight text-foreground">Cotizador</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Estima el costo logístico de un envío antes de publicar tu solicitud.
+        </p>
+      </div>
       <CostCalculator />
     </div>
   )

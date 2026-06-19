@@ -48,6 +48,8 @@ export type Database = {
           route_match_score: number
           savings_per_member: Json
           status: string
+          accepted_by: string[]
+          carrier_org_id: string | null
         }
         Insert: {
           consolidated_price?: number | null
@@ -59,6 +61,8 @@ export type Database = {
           route_match_score: number
           savings_per_member?: Json
           status?: string
+          accepted_by?: string[]
+          carrier_org_id?: string | null
         }
         Update: {
           consolidated_price?: number | null
@@ -70,6 +74,8 @@ export type Database = {
           route_match_score?: number
           savings_per_member?: Json
           status?: string
+          accepted_by?: string[]
+          carrier_org_id?: string | null
         }
         Relationships: [
           {
@@ -77,6 +83,50 @@ export type Database = {
             columns: ["lead_request_id"]
             isOneToOne: false
             referencedRelation: "shipment_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carriers: {
+        Row: {
+          organization_id: string
+          fleet_size: number
+          capacity_kg: number
+          base_rate_per_km: number | null
+          vehicle_types: string[]
+          service_zones: string[]
+          active: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          organization_id: string
+          fleet_size?: number
+          capacity_kg?: number
+          base_rate_per_km?: number | null
+          vehicle_types?: string[]
+          service_zones?: string[]
+          active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          organization_id?: string
+          fleet_size?: number
+          capacity_kg?: number
+          base_rate_per_km?: number | null
+          vehicle_types?: string[]
+          service_zones?: string[]
+          active?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carriers_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -167,6 +217,181 @@ export type Database = {
           },
         ]
       }
+      incidents: {
+        Row: {
+          id: string
+          shipment_id: string
+          reported_by_org_id: string
+          category: string
+          description: string
+          status: string
+          resolution: string | null
+          created_at: string
+          resolved_at: string | null
+        }
+        Insert: {
+          id?: string
+          shipment_id: string
+          reported_by_org_id: string
+          category: string
+          description: string
+          status?: string
+          resolution?: string | null
+          created_at?: string
+          resolved_at?: string | null
+        }
+        Update: {
+          id?: string
+          shipment_id?: string
+          reported_by_org_id?: string
+          category?: string
+          description?: string
+          status?: string
+          resolution?: string | null
+          created_at?: string
+          resolved_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidents_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incident_comments: {
+        Row: {
+          id: string
+          incident_id: string
+          author_org_id: string
+          body: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          incident_id: string
+          author_org_id: string
+          body: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          incident_id?: string
+          author_org_id?: string
+          body?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incident_comments_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "incidents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          id: string
+          request_id: string
+          carrier_org_id: string
+          sender_org_id: string
+          body: string | null
+          proposed_price: number | null
+          accepted: boolean
+          read: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          request_id: string
+          carrier_org_id: string
+          sender_org_id: string
+          body?: string | null
+          proposed_price?: number | null
+          accepted?: boolean
+          read?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          request_id?: string
+          carrier_org_id?: string
+          sender_org_id?: string
+          body?: string | null
+          proposed_price?: number | null
+          accepted?: boolean
+          read?: boolean
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "shipment_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_carrier_org_id_fkey"
+            columns: ["carrier_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_org_id_fkey"
+            columns: ["sender_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          id: string
+          organization_id: string
+          type: string
+          title: string
+          body: string | null
+          link: string | null
+          read: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          organization_id: string
+          type: string
+          title: string
+          body?: string | null
+          link?: string | null
+          read?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          type?: string
+          title?: string
+          body?: string | null
+          link?: string | null
+          read?: boolean
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           created_at: string
@@ -176,6 +401,7 @@ export type Database = {
           ruc: string
           type: Database["public"]["Enums"]["organization_type"]
           verified: boolean
+          verified_at: string | null
         }
         Insert: {
           created_at?: string
@@ -185,6 +411,7 @@ export type Database = {
           ruc: string
           type: Database["public"]["Enums"]["organization_type"]
           verified?: boolean
+          verified_at?: string | null
         }
         Update: {
           created_at?: string
@@ -194,6 +421,7 @@ export type Database = {
           ruc?: string
           type?: Database["public"]["Enums"]["organization_type"]
           verified?: boolean
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -463,6 +691,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_counter: { Args: { message_uuid: string }; Returns: undefined }
       accept_offer: {
         Args: { offer_uuid: string }
         Returns: {
@@ -505,18 +734,163 @@ export type Database = {
         }
       }
       auth_org_id: { Args: never; Returns: string }
+      can_access_incident: { Args: { inc: string }; Returns: boolean }
+      propose_consolidation: {
+        Args: {
+          lead_request: string
+          members: string[]
+          price: number
+          savings: Json
+          score: number
+        }
+        Returns: {
+          consolidated_price: number | null
+          created_at: string
+          expires_at: string
+          id: string
+          lead_request_id: string
+          member_request_ids: string[]
+          route_match_score: number
+          savings_per_member: Json
+          status: string
+          accepted_by: string[]
+          carrier_org_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "consolidation_groups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      respond_consolidation: {
+        Args: { group_id: string; accept: boolean }
+        Returns: {
+          consolidated_price: number | null
+          created_at: string
+          expires_at: string
+          id: string
+          lead_request_id: string
+          member_request_ids: string[]
+          route_match_score: number
+          savings_per_member: Json
+          status: string
+          accepted_by: string[]
+          carrier_org_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "consolidation_groups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      report_incident: {
+        Args: {
+          shipment_uuid: string
+          category_value: string
+          description_value: string
+        }
+        Returns: {
+          id: string
+          shipment_id: string
+          reported_by_org_id: string
+          category: string
+          description: string
+          status: string
+          resolution: string | null
+          created_at: string
+          resolved_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "incidents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      resolve_incident: {
+        Args: {
+          incident_uuid: string
+          resolution_value: string
+          shipment_next?: Database["public"]["Enums"]["shipment_status"] | null
+        }
+        Returns: {
+          id: string
+          shipment_id: string
+          reported_by_org_id: string
+          category: string
+          description: string
+          status: string
+          resolution: string | null
+          created_at: string
+          resolved_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "incidents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       auth_org_type: {
         Args: never
         Returns: Database["public"]["Enums"]["organization_type"]
       }
       expire_old_offers: { Args: never; Returns: undefined }
       generate_tracking_code: { Args: never; Returns: string }
+      is_operator: { Args: never; Returns: boolean }
+      operator_assign: {
+        Args: {
+          request_uuid: string
+          carrier_uuid: string
+          price: number
+          hours: number
+          notes_text?: string | null
+        }
+        Returns: {
+          carrier_org_id: string
+          delivered_at: string | null
+          id: string
+          offer_id: string
+          request_id: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["shipment_status"]
+          tracking_code: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "shipments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       org_has_offer_on_request: {
         Args: { org: string; req: string }
         Returns: boolean
       }
       org_owns_request: { Args: { org: string; req: string }; Returns: boolean }
       reject_offer: { Args: { offer_uuid: string }; Returns: undefined }
+      ruc_checksum_ok: { Args: { ruc: string }; Returns: boolean }
+      verify_ruc: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          rating: number
+          ruc: string
+          type: Database["public"]["Enums"]["organization_type"]
+          verified: boolean
+          verified_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "organizations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       submit_review: {
         Args: {
           shipment_uuid: string
